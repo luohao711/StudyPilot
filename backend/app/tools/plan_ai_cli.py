@@ -64,7 +64,7 @@ def main() -> int:
     parser.add_argument("--course-id", type=int, default=None, help="课程编号（优先于课程名称）")
     parser.add_argument("--start", default=None, help="开始日期 YYYY-MM-DD，缺省为今天")
     parser.add_argument("--available", type=int, default=None, help="每天可用分钟数，缺省使用考试目标")
-    parser.add_argument("--version", default="v1", choices=["v1", "v2"], help="Prompt/原型版本")
+    parser.add_argument("--version", default="v1", choices=["v1", "v2", "v3"], help="Prompt/原型版本")
     parser.add_argument("--save", action="store_true", help="把结果保存为候选计划（draft）")
     parser.add_argument("--json", action="store_true", help="输出完整 JSON，便于脚本检查")
     args = parser.parse_args()

@@ -181,8 +181,9 @@ def _run_v1(inp: PlanningInput, logger, run_id: str, started: float) -> dict:
     }
 
 
-def _run_v2(inp: PlanningInput, logger, run_id: str, started: float) -> dict:
-    messages = prompts.plan_messages(inp, "v2")
+def _run_checked(inp: PlanningInput, logger, run_id: str, started: float, version: str) -> dict:
+    """带程序校验与有限修复的生成路径：v2 为实验8基线，v3 为实验9第一轮迭代。"""
+    messages = prompts.plan_messages(inp, version)
     total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
              "latency_ms": 0, "calls": 0, "model": config.MODEL}
     attempts: list[dict] = []
@@ -192,7 +193,7 @@ def _run_v2(inp: PlanningInput, logger, run_id: str, started: float) -> dict:
     fallback_reason = ""
 
     for attempt in range(1, config.MAX_REPAIR + 2):
-        logger.event("model_call", version="v2", attempt=attempt, messages=len(messages),
+        logger.event("model_call", version=version, attempt=attempt, messages=len(messages),
                      prompt_chars=sum(len(item.get("content", "")) for item in messages))
         attempt_started = time.time()
         try:
@@ -244,8 +245,8 @@ def _run_v2(inp: PlanningInput, logger, run_id: str, started: float) -> dict:
         result = {
             "status": "success",
             "run_id": run_id,
-            "generator": "llm_v2",
-            "prompt_version": "v2",
+            "generator": f"llm_{version}",
+            "prompt_version": version,
             "course_id": inp.course_id,
             "course_name": inp.course_name,
             "exam_date": inp.exam_date.isoformat(),
@@ -271,8 +272,8 @@ def _run_v2(inp: PlanningInput, logger, run_id: str, started: float) -> dict:
     return {
         "status": "fallback",
         "run_id": run_id,
-        "generator": "llm_v2_fallback",
-        "prompt_version": "v2",
+        "generator": f"llm_{version}_fallback",
+        "prompt_version": version,
         "course_id": inp.course_id,
         "course_name": inp.course_name,
         "exam_date": inp.exam_date.isoformat(),
@@ -326,7 +327,12 @@ def generate(
         max_tokens=config.MAX_TOKENS,
     )
 
-    result = _run_v1(inp, logger, run_id, started) if version == "v1" else _run_v2(inp, logger, run_id, started)
+    if version == "v1":
+        result = _run_v1(inp, logger, run_id, started)
+    elif version in ("v2", "v3"):
+        result = _run_checked(inp, logger, run_id, started, version)
+    else:
+        raise ValueError(f"未知的生成版本：{version}")
 
     if save:
         result["save"] = save_candidate(inp.course_id, result["tasks"], result["generator"])

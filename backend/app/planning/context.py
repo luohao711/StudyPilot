@@ -148,6 +148,10 @@ def prompt_context(inp: PlanningInput) -> dict:
         "max_tasks": min(config.MAX_TASKS, len(inp.points) * config.MAX_TASKS_PER_POINT),
         "max_tasks_per_day": config.MAX_TASKS_PER_DAY,
         "max_tasks_per_point": config.MAX_TASKS_PER_POINT,
+        # 实验9第一轮：把质量目标量化后交给模型，避免“每天排满、任务堆叠”
+        "recommended_tasks": min(config.MAX_TASKS, max(1, int(len(inp.points) * 1.5))),
+        "daily_target_minutes": min(inp.available_minutes, max(config.MIN_TASK_MINUTES,
+                                                               int(inp.available_minutes * 0.8))),
         "feasible": "可以覆盖全部知识点" if inp.feasible else "无法覆盖全部知识点，必须按薄弱程度取舍并在 notes 中说明",
         "feasible_note": "可以覆盖全部知识点，每个知识点至少安排1个任务" if inp.feasible else "预算不足，无法覆盖全部知识点：按掌握度从低到高安排尽可能多的知识点，并在 notes 中说明",
         "points": point_lines,

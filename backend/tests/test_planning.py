@@ -277,6 +277,17 @@ def test_v2_falls_back_on_model_error(seeded, monkeypatch):
     assert result["checks"]["passed"] is True
 
 
+def test_v3_success_uses_prompt_v3(seeded, monkeypatch):
+    monkeypatch.setattr(llm_client, "chat_json", _sequence_chat_json([
+        {"summary": "先薄弱后巩固", "tasks": _valid_tasks()},
+    ]))
+    result = generator.generate(seeded, version="v3")
+    assert result["status"] == "success"
+    assert result["generator"] == "llm_v3"
+    assert result["prompt_version"] == "v3"
+    assert result["meta"]["repair_attempts"] == 0
+
+
 def test_generate_ai_api(client, seeded, monkeypatch):
     monkeypatch.setattr(llm_client, "chat_json", _sequence_chat_json([
         {"summary": "先薄弱后巩固", "tasks": _valid_tasks()},
@@ -284,7 +295,9 @@ def test_generate_ai_api(client, seeded, monkeypatch):
     resp = client.post("/api/plans/generate-ai", json={"course_id": seeded})
     assert resp.status_code == 200
     body = resp.json()
-    assert body["generator"] == "llm_v2"
+    # 实验9第一轮把默认版本切到 v3（Prompt v3）
+    assert body["generator"] == "llm_v3"
+    assert body["prompt_version"] == "v3"
     assert body["checks"]["passed"] is True
     assert len(body["tasks"]) == 4
 

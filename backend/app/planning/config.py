@@ -15,7 +15,7 @@ MODEL = os.environ.get("PLAN_AI_MODEL", os.environ.get("DEEPSEEK_MODEL", "deepse
 TEMPERATURE = float(os.environ.get("PLAN_AI_TEMPERATURE", "0.3"))
 MAX_TOKENS = int(os.environ.get("PLAN_AI_MAX_TOKENS", "2000"))
 TIMEOUT = float(os.environ.get("PLAN_AI_TIMEOUT", "45"))
-PROMPT_VERSION = os.environ.get("PLAN_AI_PROMPT_VERSION", "v2")
+PROMPT_VERSION = os.environ.get("PLAN_AI_PROMPT_VERSION", "v3")
 
 # 计划窗口与规模限制：由程序执行，不依赖提示词。
 MAX_PLAN_DAYS = 14
@@ -34,7 +34,8 @@ MAX_AVAILABLE_MINUTES = 600
 PRICE_INPUT_PER_M = float(os.environ.get("PLAN_AI_PRICE_INPUT", "2.0"))
 PRICE_OUTPUT_PER_M = float(os.environ.get("PLAN_AI_PRICE_OUTPUT", "8.0"))
 
-# 评测与日志路径
+# 评测与日志路径：实验9评测脚本把 RUN_LOG_PATH 指向本次评测的 runs/logs 目录，
+# 便于按测试轮次归档 Trace；不设置环境变量时仍写 backend/logs。
 EVAL_SET_PATH = BACKEND_DIR / "eval" / "plan_cases.jsonl"
 EVAL_OUTPUT_DIR = PROJECT_DIR / "reports" / "experiment7" / "runs"
 RUN_LOG_PATH = Path(os.environ.get("PLAN_AI_RUN_LOG", BACKEND_DIR / "logs" / "plan_ai_runs.jsonl"))
