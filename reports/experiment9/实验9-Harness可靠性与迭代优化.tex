@@ -385,7 +385,7 @@ if strict:
 
 \subsection*{3.9 版本记录与仓库}
 
-三个版本的代码、评测脚本、测试集、配置样例、评测结果与运行说明都已提交到本地 Git 仓库（表\ref{tab:versions}），报告与截图随后续报告提交一起归档。仓库地址：\url{https://github.com/luohao711/StudyPilot}。本地提交历史见图\ref{fig:gitlog}；本次运行环境的 GitHub 凭据已失效（API 返回 401），推送需要在有可用凭据的环境中执行，命令见代码\ref{code:run}。报告如实区分“已提交本地”和“已推送远程”，不把未完成的推送写成已完成。
+三个版本的代码、评测脚本、测试集、配置样例、评测结果与运行说明都已提交并推送到远程仓库（表\ref{tab:versions}）。仓库地址：\url{https://github.com/luohao711/StudyPilot}。本地提交历史见图\ref{fig:gitlog}，推送命令与结果见图\ref{fig:push}，远程仓库的提交列表见图\ref{fig:github}。
 
 \begin{table}[H]
 \centering
@@ -406,14 +406,26 @@ python3 -m app.tools.exp9_eval --tag stability --versions v2,v4 \
 python3 -m app.tools.exp9_eval --tag iter2 --versions v4 --scores-only
 python3 -m app.tools.exp9_trace --tag iter2 --version v4 --case B04
 python3 -m pytest tests -q
-# 远程推送（需可用的 GitHub 凭据）：
-git push origin main
+# 推送到远程仓库（HTTPS Token 或 SSH 密钥均可）：
+git push git@github.com:luohao711/StudyPilot.git main
 \end{lstlisting}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{e9-gitlog.png}
-\caption{实验9的提交记录（评测脚手架、第一轮、第二轮）}\label{fig:gitlog}
+\caption{实验9的提交记录（评测脚手架、第一轮、第二轮、报告与 PDF）}\label{fig:gitlog}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-push.png}
+\caption{使用专用 SSH 密钥推送远程仓库，远程 main 由 72ae1ae 更新到 08f1a33}\label{fig:push}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-github.png}
+\caption{远程仓库提交列表：实验9的 5 个提交已出现在 GitHub main 分支}\label{fig:github}
 \end{figure}
 
 \section*{4. 实验小结}
