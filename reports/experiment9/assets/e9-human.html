@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><style>
+body { font-family: "Songti SC", "PingFang SC", serif; margin: 24px; color: #222; background: #fff; }
+h1 { font-size: 20px; margin: 0 0 12px 0; }
+table { border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: center; }
+th { background: #f0f0f0; }
+tr:nth-child(even) td { background: #fafafa; }
+td.pass { background: #e3f2e1 !important; color: #1b5e20; font-weight: bold; }
+td.fail { background: #fde7e7 !important; color: #b71c1c; font-weight: bold; }
+td.na { color: #777; }
+.small { font-size: 12px; color: #555; margin-top: 8px; }
+</style></head><body>
+<h1>人工评分（可执行性 / 理由合理性，1—5 分）</h1>
+<table>
+<tr><th>用例</th><th>基线 v0.7</th><th>第一轮 v0.8-a</th><th>第二轮 v0.8-b</th></tr>
+<tr><td>N01</td><td>4 / 4</td><td>5 / 5</td><td>5 / 5</td></tr><tr><td>N02</td><td>4 / 4</td><td>5 / 5</td><td>5 / 5</td></tr><tr><td>N04</td><td>2 / 3</td><td>5 / 5</td><td>5 / 5</td></tr><tr><td>N07</td><td>4 / 4</td><td>5 / 5</td><td>5 / 5</td></tr><tr><td>B05</td><td>3 / 3</td><td>4 / 4</td><td>4 / 4</td></tr>
+</table>
+<div class="small">评分标准：1=不可执行或理由缺失；3=基本可执行但内容笼统；5=动作与复习内容具体、
+理由与掌握度或考试日期一致。每个版本平均分见报告表9-10。</div>
+</body></html>

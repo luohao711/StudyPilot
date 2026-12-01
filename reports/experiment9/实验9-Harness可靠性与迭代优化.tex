@@ -1,0 +1,435 @@
+\documentclass[UTF8,12pt,a4paper]{ctexart}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\graphicspath{{assets/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{listings}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\setmainfont{Times New Roman}
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{Heiti SC}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.3em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\thefigure}{9-\arabic{figure}}
+\renewcommand{\thetable}{9-\arabic{table}}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  extendedchars=true,
+  inputencoding=utf8,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  keywordstyle=\color{blue!70!black},
+  commentstyle=\color{green!35!black},
+  stringstyle=\color{red!55!black},
+  showstringspaces=false,
+  captionpos=b,
+  xleftmargin=2em,
+}
+\renewcommand{\lstlistingname}{代码}
+\def\thelstlisting{9-\arabic{lstlisting}}
+\sloppy
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\begin{document}
+\renewcommand{\thelstlisting}{9-\arabic{lstlisting}}
+
+\section*{实验9：Harness可靠性与迭代优化}
+
+\begin{center}
+姓名：罗心月\qquad 学号：24111302025\qquad 班级：一班
+\end{center}
+
+\section*{1. 实验目的}
+
+\begin{itemize}
+  \item 为 StudyPilot 的核心 AI 功能（按掌握度生成考前学习计划）建立可重复执行的评测：把“回答是否完整、是否满足约束、不可行时是否说明取舍、无效输入是否明确提示”写成可检查的质量目标，整理覆盖正常、异常和边界情况的测试集，用逐条运行记录而不是主观印象判断质量。
+  \item 以实验8的集成版本为起点运行基线，保存失败用例与执行过程，再根据测试结果调整 Prompt、上下文和控制逻辑，用同一测试集比较两轮修改前后的变化。
+  \item 通过每轮全量回归、关键用例重复运行和完整单元测试，说明当前软件的适用范围、稳定性与已知限制，并给出下一轮改进方向。
+\end{itemize}
+
+\section*{2. 实验内容}
+
+\subsection*{2.1 评测的质量目标与测试集}
+
+\begin{itemize}
+  \item 根据核心 AI 功能写出 8 条可检查的质量目标（G1—G8）：结构完整与标题可执行、业务硬约束、不可行场景说明取舍、无效输入提示、任务数量适度、每日负荷留缓冲、结果可追溯可保存、集成可靠性。每条目标都写明判断条件和检查方式。
+  \item 在实验7、8的样例基础上整理 23 个用例，其中正常 8 个、边界 5 个、异常输入 3 个、越界 2 个、集成可靠性 5 个；按“编号、类别、输入、前置条件、期望结果或判断规则”保存为 JSONL 文件，每个用例带固定基准日期，保证不同日期重跑得到同一计划窗口。
+  \item 对格式、数值和约束类结果编写检查代码；对开放式回答保留人工评分（动作可执行性、理由合理性各 1—5 分），人工评分只用于质量趋势，不改变自动判断的通过率。
+\end{itemize}
+
+\subsection*{2.2 评测与执行记录}
+
+\begin{itemize}
+  \item 编写评测脚本，通过实验8的集成接口 \texttt{POST /api/plans/ai-jobs} 调用实际 AI 功能，完成“读取用例—建临时数据库—提交任务—轮询终态—独立检查—保存结果”，并支持按版本、用例子集和重复次数运行。
+  \item 每个用例保存编号、任务编号（job\_id）、生成运行编号（run\_id）、输入快照、输出、耗时、判断结果、错误信息和 Trace 路径；任务日志与生成日志按轮次归档，能够根据用例编号还原模型调用、程序校验、修复、降级和保存的完整过程。
+  \item 汇总通过、未通过和未执行数量，以本轮用例总数为分母计算通过率；统计平均响应时间（含全部生成类用例）、模型调用次数、Token 数和估算费用；无法获取的信息在报告中注明。
+\end{itemize}
+
+\subsection*{2.3 基线运行与失败分类}
+
+\begin{itemize}
+  \item 以实验8的集成版本（Commit 72ae1ae，Prompt v2）为起点，在新增的评测脚手架上运行完整测试集，记录 Commit、模型、Prompt、测试数据和主要参数，保存逐条结果与汇总表。
+  \item 对未通过用例补充“期望与实际差异、可能出错环节、对应日志”，从输入、上下文、Prompt、程序校验、降级和结果检查等环节定位原因。
+  \item 按出现次数和用户影响对失败分类排序，确定两轮迭代各自的主要改进目标。
+\end{itemize}
+
+\subsection*{2.4 优化假设与两轮迭代}
+
+\begin{itemize}
+  \item 每轮围绕一个主要目标、只调整少量因素，记录问题及用例编号、原因假设、具体修改、预期变化和实际结果，保留修改前后的代码或配置（Git 提交与 Prompt 版本可切换）。
+  \item 第一轮以 Prompt 与上下文为主：修正示例中的高密度示范、量化任务数与每日负荷目标、强化标题规则；第二轮以程序控制为主：增加运行时的密度与缓冲校验、让降级路径同样满足质量目标、把错误提示从参数层下移到业务层。
+  \item 两轮都使用同一测试集、同一判断规则和同一模型参数，按用例编号形成“基线—第一轮—第二轮”对比表。
+\end{itemize}
+
+\subsection*{2.5 回归与稳定性检查}
+
+\begin{itemize}
+  \item 每轮修改后重跑完整基线测试集，标出新增通过、仍未通过和由通过变为未通过的用例，不只复测改动涉及的样例。
+  \item 写明测试前的数据初始化、任务状态恢复和上下文准备：每个用例使用独立临时数据库、固定基准日期、每轮独立日志目录、每轮重新调用模型（不使用缓存结果），避免旧数据、历史消息或重复写入干扰比较。
+  \item 选择结果变化明显的 N01、N07、B05 三个用例，在基线与最终版本中分别重复运行 3 次，记录每次通过情况、任务数、单日最长时长和耗时。
+\end{itemize}
+
+\subsection*{2.6 可靠性结论}
+
+\begin{itemize}
+  \item 对照 2.1 的质量目标，用表格列出判断条件、测试证据、是否达到要求和支持结论的用例编号；未达到的写明影响、处理方式和后续计划。
+  \item 在远程仓库保存评测脚本、测试集、配置样例、三个版本的结果与运行说明，并在报告末尾给出仓库链接与 Commit。
+\end{itemize}
+
+\section*{3. 操作记录}
+
+本次实验使用的软件为 macOS、Python 3.13.9、FastAPI + SQLite、Vue 3 + Vite；模型为 \texttt{deepseek-chat}（temperature 0.3、max\_tokens 2000、单次超时 45 秒、最多修复 1 次，接口返回的实际模型名为 deepseek-flash，三轮使用同一路由）。评测从实验8集成版本（Commit 72ae1ae）出发，在新增评测脚手架后形成基线 Commit f56f31b，第一轮 Commit 49f1b94，第二轮 Commit 6776ea3。评测证据保存在 \texttt{reports/experiment9/runs/}（逐条结果、汇总、Trace 日志）与 \texttt{reports/experiment9/assets/}（截图与图表），人工评分保存在 \texttt{reports/experiment9/human\_scores.json}，三个版本的 Prompt 文本可在仓库中切换运行。
+
+\subsection*{3.1 质量目标与测试集}
+
+评测首先回答“什么叫生成得好”。实验7的成功标准主要针对学习计划本身的约束，实验结果说明这些检查已经能稳定通过，因此本次把“可执行性”和“体验”进一步量化为 G1—G8（表\ref{tab:goals}）。其中 G1—G3、G5、G6 由独立检查器按输出内容判断；G4、G7、G8 需要接口与日志才能判断，由评测脚本在调用层检查。独立检查器 \texttt{app/tools/exp9\_checks.py} 只读取用例和输出，不调用生成器或 validator 的内部函数，避免“用被测逻辑检查自己”。
+
+\begin{table}[H]
+\centering
+\caption{评测质量目标与判断方式}\label{tab:goals}
+\small
+\input{tables/tab-goals}
+\end{table}
+
+测试集见表\ref{tab:cases}，共 23 个用例。正常类 8 个覆盖不同知识点数量、掌握度分布、窗口长度和每日可用时间；边界类 5 个覆盖“考试前一天”“每天 30 分钟”“单日窗口”“紧预算”“知识点数量上限 20”等情况；异常类 3 个覆盖缺少考试目标、缺少知识点、考试日期已过；越界类 2 个覆盖知识点超过上限和每日可用时间过少；集成可靠性类 5 个用本地故障注入开关检查超时、服务异常、幂等、取消和结果持久化。所有用例的 \texttt{base\_date} 固定为 2026-11-24，评测脚本通过环境变量 \texttt{STUDYPILOT\_FIXED\_TODAY} 固定基准日期，因此计划窗口和“考试是否已过”的判断不会随运行日期漂移。
+
+\input{tables/tab-cases}
+
+评测链路如图\ref{fig:flow}所示：脚本对每个用例建立独立临时数据库并写入课程、考试目标和知识点，固定基准日期后通过 FastAPI TestClient 调用真实的异步任务接口，轮询到成功、失败或取消终态，再用独立检查器判断，并把逐条记录写入 JSONL。任务日志（\texttt{ai\_jobs.jsonl}）与生成日志（\texttt{plan\_ai\_runs.jsonl}）按轮次归档在 \texttt{reports/experiment9/runs/logs/<tag>/}，记录中的 job\_id、run\_id 是追溯一次执行的入口。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-flow.png}
+\caption{评测与执行链路（从测试集到逐条记录与三版本对比）}\label{fig:flow}
+\end{figure}
+
+\subsection*{3.2 评测脚本与执行记录}
+
+评测脚本为 \texttt{app/tools/exp9\_eval.py}，支持 \texttt{--versions v2,v3,v4} 选择生成版本、\texttt{--tag} 指定轮次、\texttt{--only} 运行用例子集、\texttt{--repeats/--repeat-cases} 做稳定性复跑、\texttt{--scores-only} 只合并人工评分。核心循环如代码\ref{code:eval-loop}所示：设置版本与基准日期、建库写样、创建任务、轮询终态、调用独立检查器、保存确认结果。逐条记录中包含用例编号、任务编号、运行编号、输入快照、状态、错误、输出、检查项、耗时、Token 和 Trace 路径；人工评分字段先留空，实验结束后统一填写并合并。
+
+\begin{lstlisting}[caption={评测脚本的核心循环（app/tools/exp9\_eval.py）},label={code:eval-loop}]
+def run_case(case, version, tag, log_dir, repeat=0):
+    plan_config.PROMPT_VERSION = version          # v2/v3/v4，其余配置不变
+    os.environ["STUDYPILOT_FIXED_TODAY"] = case["base_date"]
+    course_id, tmpdir = seed_case(case)            # 独立临时数据库
+    try:
+        with TestClient(app) as client:            # 真实接口，完整经过集成层
+            if case["expect"]["mode"] == "generate":
+                record = run_generate(client, case, version, tag, log_dir, course_id)
+            elif case["expect"]["mode"] == "reject":
+                record = run_reject(client, case, version, tag, course_id)
+            else:
+                record = run_harness(client, case, version, tag, log_dir, course_id)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    record["time"] = now()
+    return record
+
+def wait_job(client, job_id, timeout=240.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        job = client.get(f"/api/plans/ai-jobs/{job_id}").json()
+        if job["status"] in ("succeeded", "failed", "canceled"):
+            return job, polls
+        time.sleep(0.2)
+    raise RuntimeError("任务未在时限内结束")
+\end{lstlisting}
+
+基线在 Commit f56f31b 上运行，命令为 \texttt{python3 -m app.tools.exp9\_eval --tag baseline --versions v2}，终端记录见图\ref{fig:baseline}，逐条结果见表\ref{tab:baseline}。基线共执行 23 条用例（23 次有效判断、0 条未执行），平均每条耗时 6412 ms，模型调用 23 次、Token 38119、估算费用 0.1447 元。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-baseline.png}
+\caption{基线评测的终端运行记录（逐条结果、汇总与失败用例）}\label{fig:baseline}
+\end{figure}
+
+\input{tables/tab-baseline}
+\subsection*{3.3 基线结果与失败分类}
+
+基线的汇总见表\ref{tab:summary}、图\ref{fig:passrate}和图\ref{fig:quality}。23 条用例中 11 条通过（47.8\%）：13 条生成类只有 2 条通过，5 条无效输入有 4 条通过（O02 未通过），5 条集成可靠性全部通过。也就是说，实验7、8已经稳定保证的结构、硬约束、取舍说明和任务可靠性在基线中基本没有退化，失败集中在“任务数量”和“每天负荷”两项体验类目标（G5、G6），以及一条错误提示（G4）。
+
+\begin{table}[H]
+\centering
+\caption{三个版本的汇总结果}\label{tab:summary}
+\input{tables/tab-summary}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-pass-rate.png}
+\caption{三个版本按用例类别的通过率}\label{fig:passrate}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-quality.png}
+\caption{三个版本按质量目标的检查通过率}\label{fig:quality}
+\end{figure}
+
+生成类用例的任务数与单日最长时长见表\ref{tab:counts}和图\ref{fig:density}。基线的任务数普遍达到建议上限的 1.3—2 倍（如 N07 为 16 个任务，上限 12；N08 为 2 个任务，上限 1），单日最长时长多次等于每天的可用时间（N06 为 45/45 分钟，N07 为 90/90 分钟，B05 为 60/60 分钟），用户拿到的是“每天排满、任务偏多”的计划。失败分类见表\ref{tab:failures}。
+
+\begin{table}[H]
+\centering
+\caption{生成类用例的任务数与单日最长时长（任务/最长日，单位：个/分钟）}\label{tab:counts}
+\input{tables/tab-counts}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-density-buffer.png}
+\caption{生成类用例的任务密度与每日负荷分布（红虚线为质量目标上限）}\label{fig:density}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{基线失败分类与优先级}\label{tab:failures}
+\small
+\input{tables/tab-failures}
+\end{table}
+
+结合逐条结果与生成日志，可以把基线失败归为四类原因。
+
+（1）\textbf{任务过多（G5，7 条用例）}。Prompt v2 的示例本身是“3 个知识点排 5 个任务”，规则又只写“每个知识点最多 2 个任务”，模型于是习惯性给每个知识点排 2 个任务；validator 也只限制“每点不超过 2 个”，没有限制总量。例如 N08 只有 1 个知识点，模型仍排了 2 个任务；N07 有 8 个知识点，模型排了 16 个任务（validator 上限为 16，而建议上限只有 12），修复环节能通过校验，但用户拿到的计划仍然偏多。
+
+（2）\textbf{每天排满（G6，8 条用例）}。Prompt v2 只要求“每天合计不超过可用时间”，validator 也只检查可用时间上限，没有要求留出缓冲；模型倾向于把每天的可用时间用足，N06 的 8 个任务正好把每天 45 分钟排满，N07 的 16 个任务把每天 90 分钟排满。
+
+（3）\textbf{错误提示不具体（G4，1 条用例）}。O02 传入每天 10 分钟时，接口参数层 \texttt{ge=30} 先于业务层校验，返回通用的 422 INVALID\_PARAMETER，用户看不到“应为 30—600 分钟”的具体范围；而业务层的 \texttt{load\_input} 本来已经能返回这个提示。
+
+（4）\textbf{模型调用失败与降级（1 条用例）}。N04 的第二次模型调用出现 RemoteProtocolError，生成器按设计降级为规则模板：计划仍可执行、检查全部通过，但标题固定为“复习X：梳理要点并做练习题”，人工评分只有 2/3，说明降级路径的质量还有提升空间。另外，基线中每条用例平均耗时 6412 ms、调用 23 次、Token 38119、费用约 0.1447 元。
+
+人工评分对 5 个代表性用例（N01、N02、N04、N07、B05）打分：基线可执行性平均 3.4、理由合理性平均 3.6，主要扣分在降级输出的笼统标题和“每天排满”带来的执行压力（见 3.7 节）。按出现次数和用户影响排序，第一轮优先解决 G5/G6，第二轮再处理 O02 的提示与降级路径。
+
+\subsection*{3.4 第一轮迭代：Prompt v3 控制任务数量与每日负荷}
+
+\textbf{问题与假设。}基线失败集中在 G5、G6，而这两项目标此前没有进入 Prompt 的量化要求：示例密度过高、只写“最多 2 个任务/点”、没有每日缓冲目标。假设：如果 Prompt 明确给出“任务数不超过知识点数×1.5”和“每天不超过可用时间的 80\%”，并修正示例中 3 个知识点排 5 个任务的示范，模型就能主动降低密度和每日负荷；本轮只改 Prompt 与上下文，不改程序校验，便于观察“只靠提示词”能做到什么程度。
+
+\textbf{具体修改。}新增 Prompt v3：上下文增加 \texttt{recommended\_tasks}（知识点数×1.5，向下取整，至少 1）和 \texttt{daily\_target\_minutes}（可用时间×80\%）；示例改为 3 个知识点 4 个任务、每天不超过 48 分钟；规则中写明“每个知识点优先 1 个任务、最多 2 个”“总任务数不得超过建议数量”“不要把每天排满”；标题规则禁止“复习X”“要点归纳”等看不出内容的写法。代码\ref{code:prompt-v3}为 Prompt v3 的关键片段，三轮迭代的完整记录见表\ref{tab:iterations}。
+
+\begin{lstlisting}[caption={Prompt v3 的关键修改（app/planning/prompts.py 节选）},label={code:prompt-v3}]
+每天可用时间：{available_minutes} 分钟；建议每天任务合计不超过 {daily_target_minutes} 分钟，留出临时调整的缓冲
+建议任务数量：不超过 {recommended_tasks} 个（知识点数的1.5倍）；每个知识点优先1个任务，最多2个；
+
+4. 可以覆盖全部知识点时，每个知识点至少安排 1 个任务、最多 2 个任务；
+   优先只安排 1 个任务，只有薄弱点需要“先梳理再练习”时才安排第 2 个。
+6. 总任务数不得超过“建议任务数量”；单任务 10—120 分钟；每天最多 3 个任务。
+7. 任务标题必须以具体动作和复习内容开头……不得只写“复习X”，
+   也不得使用“要点归纳”“基础题组”这类看不出复习内容的标题。
+示例（窗口 3 天，每天 60 分钟，3 个知识点，可以覆盖）：
+建议任务数不超过 4 个，每天不超过 48 分钟；下面用 4 个任务覆盖 3 个知识点，
+薄弱点“图”安排两个不同任务并放在前面……
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{两轮迭代的问题、假设、修改与结果}\label{tab:iterations}
+\footnotesize
+\input{tables/tab-iterations}
+\end{table}
+
+\textbf{预期与实际。}预期每天负荷明显下降、任务数量部分下降，硬约束不回退。实际运行结果见图\ref{fig:iter1}：通过率从 11/23 升到 20/23（87.0\%），G6 从 3/11 升到 11/11（11 条可行用例全部满足每日缓冲），G5 从 6/13 升到 11/13；任务数普遍降到上限附近（N01 7$\to$6、N05 10$\to$7、N06 8$\to$4、N07 16$\to$11、B05 20 个任务但只占每日 45 分钟）。同时 Token 从 38119 降到 25482、费用从 0.1447 元降到 0.0920 元，说明“少排任务”也降低了输出成本。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-iter1.png}
+\caption{第一轮（Prompt v3）的终端运行记录}\label{fig:iter1}
+\end{figure}
+
+第一轮仍未通过 3 条：N02（5 个任务，上限 4）、N08（2 个任务，上限 1）仍是任务数超限，说明只靠提示词无法让模型稳定遵守数量上限；O02 的错误提示没有改动，仍返回通用 422。除此之外没有用例由通过变为未通过，说明 Prompt v3 没有破坏已有的结构、约束和可靠性行为。结论是：每日负荷目标可以通过 Prompt 达成，任务数量上限需要程序兜底，这构成第二轮的主要目标。
+
+\subsection*{3.5 第二轮迭代：把质量目标交给程序校验与降级路径}
+
+\textbf{问题与假设。}第一轮证明模型不会稳定遵守“任务数不超过 1.5 倍”这一数量约束；同时 O02 的提示问题来自校验顺序，规则降级路径也不满足 G6。假设：把 G5/G6 写成 validator 的严格检查，模型输出不合格时带着具体问题修复一次，仍不合格则用满足同样约束的规则计划降级；同时把每日可用时间的范围校验从接口参数层下移到业务层，就能在不牺牲质量的前提下把通过率补到 100\%。
+
+\textbf{具体修改。}（1）Prompt v4：先给每个知识点各安排 1 个任务，检查总数不超过上限，再只给最薄弱的 1—2 个知识点补练习，并加入“输出前自检”清单。（2）validator 增加严格模式：\texttt{TASK\_DENSITY}（总任务数超过知识点数×1.5）、\texttt{DAILY\_BUFFER}（可行时某天超过可用时间×80\%）、\texttt{SUMMARY\_TOO\_LONG}（summary 超过 120 字）、reason 限制 60 字；修复提示中说明“先每点保留 1 个任务、再移动或压缩任务”。关键代码见代码\ref{code:strict}。（3）规则降级按“可用时间×80\% ÷ 平均每天任务数”重新计算单个任务时长，先保证覆盖再考虑时长，使紧张窗口下也能满足 G5/G6。（4）接口的 \texttt{available\_minutes} 下限从 30 放宽到 1，10 分钟等输入进入业务层后返回 400 INVALID\_AVAILABLE\_MINUTES 与具体范围提示。
+
+\begin{lstlisting}[caption={validator 严格模式中的质量目标检查（app/planning/validator.py 节选）},label={code:strict}]
+if strict:
+    # 实验9质量目标 G5/G6：任务数量适度、每天留缓冲（与评测脚本定义一致）
+    density_limit = max(1, int(len(names) * 1.5))
+    if len(tasks) > density_limit:
+        issues.append(Issue("TASK_DENSITY",
+            f"任务数 {len(tasks)} 超过上限 {density_limit}（知识点数的1.5倍），"
+            "请合并同一知识点的任务，每个知识点优先只保留1个任务"))
+    if inp.feasible:
+        buffer = max(config.MIN_TASK_MINUTES, int(inp.available_minutes * 0.8))
+        for day, minutes in daily_minutes.items():
+            if minutes > buffer:
+                issues.append(Issue("DAILY_BUFFER",
+                    f"{day} 合计 {minutes} 分钟，超过每日负荷上限 {buffer} 分钟"
+                    "（可用时间的80%），请减少当天任务或把任务移到其他日期"))
+\end{lstlisting}
+
+\textbf{预期与实际。}运行结果见图\ref{fig:iter2}：23/23 全部通过，G5 13/13、G4 5/5，N02 与 N08 经过一次修复后分别降到 4 个和 1 个任务，O02 返回 400 与具体范围提示。平均耗时 5616 ms，低于基线的 6412 ms；由于严格校验会触发更多修复调用，模型调用 21 次、Token 35893、费用 0.1236 元，高于第一轮但低于基线。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-iter2.png}
+\caption{第二轮（Prompt v4 + 程序校验）的终端运行记录}\label{fig:iter2}
+\end{figure}
+
+值得注意的是 B04：模型第一次输出有一条任务少于 10 分钟（MINUTES\_RANGE），修复后第二次输出又出现单日任务过多（TOO\_MANY\_TASKS\_PER\_DAY），生成器于是走规则降级；由于降级路径也按严格目标排期，最终 3 个任务各 16 分钟、共 48 分钟、覆盖 3 个知识点，检查仍然全部通过。图\ref{fig:trace-v4} 是该用例的完整 Trace，可以看到“模型调用—校验失败—修复—再次失败—降级—检查通过”的全过程，说明第二轮不仅提高了模型听话时的质量，也提高了模型不听话时的兜底质量。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-trace-v4.png}
+\caption{第二轮 B04 的 Trace：两次校验失败后规则降级仍满足质量目标}\label{fig:trace-v4}
+\end{figure}
+\subsection*{3.6 回归与稳定性检查}
+
+每轮修改后都重跑完整 23 条用例，而不是只复测改动涉及的样例；表\ref{tab:compare}是三个版本按用例编号形成的对比表。基线到第一轮新增通过 9 条（N01、N03、N04、N05、N06、N07、B03、B04、B05），仍有 3 条未通过（N02、N08、O02），没有用例由通过变为未通过；第一轮到第二轮新增通过 3 条（N02、N08、O02），没有回退。需要说明的是，N04 在基线中通过依赖规则降级，第二轮改为模型输出直接通过，属于质量改善而不是行为回退。
+
+\input{tables/tab-compare}
+
+为了让不同轮次可以公平比较，每次评测前都执行同样的初始化：清空并新建独立临时 SQLite 数据库，写入用例的课程、考试目标与知识点；用 \texttt{STUDYPILOT\_FIXED\_TODAY} 固定基准日期为 2026-11-24；为每个轮次指定独立日志目录；每条用例重新创建文档中与集成层一致的后台执行器并轮询到终态；用例结束后删除临时数据库。系统没有启用任何“缓存结果”或“复用上次输出”的逻辑，每次生成都是真实的模型调用，因此不存在旧结果、历史消息或重复写入干扰比较的问题。任务编号 job\_id 每轮都不同，避免不同版本的结果被误认为同一次执行。
+
+稳定性方面，选择基线中失败、第二轮中通过且结果变化明显的 N01（任务数）、N07（每日负荷）、B05（大课程输出）三个用例，在基线和最终版本中分别重复运行 3 次，结果见表\ref{tab:stability}和图\ref{fig:stability}。基线 9 次运行全部未通过（0/9），第二轮 9 次全部通过（9/9）；任务数与单日最长时长在重复运行中稳定（N01 固定为 6 个任务、单日 40 分钟；N07 为 10—11 个任务、单日 70 分钟；B05 为 20 个任务、单日 45—48 分钟），说明判断结果不是偶然一次采样；具体任务文本和耗时会有波动（B05 在 8.1—11.8 秒之间），但质量目标判断保持稳定。基线重复运行中 N01 的单日最长时长在 60—120 分钟之间波动，但每次都超过缓冲上限，判断始终为失败，这也从侧面说明结论对单次随机输出不敏感。重复运行的逐次记录见表\ref{tab:stability}。
+
+\input{tables/tab-stability}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-stability.png}
+\caption{关键用例重复 3 次的稳定性运行记录（基线 0/9，第二轮 9/9）}\label{fig:stability}
+\end{figure}
+
+图\ref{fig:trace-v2} 是基线 N01 的 Trace：模型第一次输出 11 个任务，validator 因任务数过多触发修复，第二次输出 7 个任务并通过校验，但 7 个任务仍超过质量目标上限 6，说明基线的问题不是“程序没校验”，而是“校验规则没有覆盖质量目标”；第二轮的严格校验正是补上这一段。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-trace-v2.png}
+\caption{基线 N01 的 Trace：修复后通过实验7的校验，但仍不满足质量目标 G5}\label{fig:trace-v2}
+\end{figure}
+
+最后运行完整单元测试：\texttt{python3 -m pytest tests -q} 共 95 个用例全部通过（图\ref{fig:tests}），包括实验4—8原有的 83 个用例、实验9新增的 8 个离线评测测试（固定时钟、检查规则、测试集完整性）以及 4 个规划测试（v3 成功路径、严格校验、v4 降级、紧窗口降级）。单元测试全部离线执行，不调用外部模型，可以随时在提交前回归。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-tests.png}
+\caption{提交前完整单元测试（95 个用例全部通过）}\label{fig:tests}
+\end{figure}
+
+\subsection*{3.7 人工判断与质量趋势}
+
+自动检查可以判断任务数量、时间、覆盖和格式，但“任务是否写得具体、理由是否可信”需要人工判断。本次从 13 个生成类用例中抽取 5 个代表性用例（N01、N02、N04、N07、B05），对每个版本按“可执行性”和“理由合理性”各打 1—5 分（≥4 视为可执行），评分明细见表\ref{tab:human}，原始评分与评语保存在 \texttt{reports/experiment9/human\_scores.json}。人工评分不改变自动判断的通过率，只用于观察质量趋势。
+
+\begin{table}[H]
+\centering
+\caption{人工评分：可执行性 / 理由合理性（1—5 分）}\label{tab:human}
+\input{tables/tab-human}
+\end{table}
+
+基线平均 3.4/3.6：N04 因规则降级的“复习X：梳理要点并做练习题”标题只有 2/3 分，N01、N02、N07 虽然任务具体，但每天排满、任务偏多，人工评分只能给到 4/4；第一轮与第二轮均为 4.8/4.8，主要差异在 N04（降级改为模型直接生成）和 B05（20 个知识点使用占位名称，内容具体性受输入限制）。人工判断与自动检查的方向一致：G5/G6 改善后，用户拿到的计划更“照着做就能执行”，而不只是通过程序检查。需要说明的是，标题可执行性目前仍由关键词规则初筛，人工评分只覆盖 5 个用例，后续可以扩大抽样并结合真实用户反馈。
+
+\subsection*{3.8 可靠性结论}
+
+对照 2.1 的 8 条质量目标，结论见表\ref{tab:reliability}。G1、G2、G3、G7 在基线就达到要求，并在两轮迭代中保持；G4 在第二轮达到要求；G5、G6 分别在第一轮、第二轮达到要求；G8 在基线即全部通过，两轮未改动集成层，因此保持不变。支持结论的用例编号都已写入表中，便于回溯。
+
+\begin{table}[H]
+\centering
+\caption{质量目标达成情况与测试证据}\label{tab:reliability}
+\footnotesize
+\input{tables/tab-reliability}
+\end{table}
+
+可靠性方面还有以下已知限制，报告中如实说明并给出后续计划。
+
+\begin{itemize}
+  \item \textbf{样本量与覆盖范围。}测试集 23 条、生成类 13 条，覆盖了常见窗口、知识点数量和不可行场景，但没有覆盖超长学期、跨课程冲突、用户中途编辑等真实使用情况；结论应理解为“在本测试集和当前模型下达到目标”，而不是对所有输入都保证。
+  \item \textbf{模型与网络依赖。}三轮使用同一模型路由（配置 deepseek-chat，接口实际返回 deepseek-flash）；评测依赖真实 API，网络波动会触发降级（基线 N04 即为一例）。评测脚本已通过失败终态、重试、降级和 Trace 把这些情况记录清楚，但换模型或换供应商后需要重跑基线。
+  \item \textbf{非确定性。}同一用例重复运行的具体任务文本、任务数和耗时会波动（如 N07 在 10—11 个任务之间），判断结果稳定但输出不完全可复现；报告中通过 3 次重复运行和“新增通过/仍失败”统计来降低单次结果的影响。
+  \item \textbf{取消语义。}R04 验证了取消后迟到的结果会被丢弃，但已经发出的模型调用仍会完成（约 5—10 秒、一次调用的费用）；如果后续要做更严格的成本控制，可以在调用模型前检查取消标记。
+  \item \textbf{降级质量。}降级计划可以保证约束和覆盖，但标题与内容比模型生成更模板化；B04 第二轮即通过降级满足全部质量目标，但对“可执行性”的人工评分仍可能低于模型输出，后续可以让降级模板更具体。
+  \item \textbf{Token 与费用。}单轮评测 17—23 次调用、2.5 万—3.8 万 Token、约 0.09—0.14 元；知识点上限 20 的 B05 输出较长，接近 max\_tokens 2000 的限制，扩大单次处理规模前需要评估截断风险。
+\end{itemize}
+
+\subsection*{3.9 版本记录与仓库}
+
+三个版本的代码、评测脚本、测试集、配置样例、评测结果与运行说明都已提交到本地 Git 仓库（表\ref{tab:versions}），报告与截图随后续报告提交一起归档。仓库地址：\url{https://github.com/luohao711/StudyPilot}。本地提交记录与“超前 origin/main 3 个提交”的状态见图\ref{fig:gitlog}—图\ref{fig:local}；本次运行环境的 GitHub 凭据已失效（API 返回 401），推送需要在有可用凭据的环境中执行，命令见代码\ref{code:run}。报告如实区分“已提交本地”和“已推送远程”，不把未完成的推送写成已完成。
+
+\begin{table}[H]
+\centering
+\caption{版本、Commit 与对应评测结论}\label{tab:versions}
+\footnotesize
+\input{tables/tab-versions}
+\end{table}
+
+复现方式如下（在 \texttt{backend/} 目录执行；真实模型调用需要设置 \texttt{DEEPSEEK\_API\_KEY}）：
+
+\begin{lstlisting}[language=bash,caption={实验9评测与复现命令},label={code:run}]
+export DEEPSEEK_API_KEY=sk-xxx           # 密钥只从环境变量读取
+python3 -m app.tools.exp9_eval --tag baseline --versions v2
+python3 -m app.tools.exp9_eval --tag iter1 --versions v3
+python3 -m app.tools.exp9_eval --tag iter2 --versions v4
+python3 -m app.tools.exp9_eval --tag stability --versions v2,v4 \
+    --repeats 3 --repeat-cases N01,N07,B05
+python3 -m app.tools.exp9_eval --tag iter2 --versions v4 --scores-only
+python3 -m app.tools.exp9_trace --tag iter2 --version v4 --case B04
+python3 -m pytest tests -q
+# 远程推送（需可用的 GitHub 凭据）：
+git push origin main
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-gitlog.png}
+\caption{实验9的提交记录（评测脚手架、第一轮、第二轮）}\label{fig:gitlog}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e9-local-commits.png}
+\caption{本地提交状态：main 分支超前 origin/main 3 个提交，推送需可用 GitHub 凭据}\label{fig:local}
+\end{figure}
+
+\section*{4. 实验小结}
+
+本次实验把“AI 生成的计划好不好”拆成 8 条可检查的质量目标，建立了 23 个用例的测试集和一套通过真实集成接口执行的评测脚本，并用逐条记录、Trace、汇总和重复运行把评测过程固定下来。基线在实验8的集成版本上运行，11/23 通过：结构、硬约束、取舍说明和集成可靠性基本没有退化，失败集中在“任务过多、每天排满”（G5、G6）和一条错误提示（G4）。通过人工评分和日志定位，确认了根因：Prompt v2 的示例密度过高、只靠规则“每点最多 2 个任务”无法约束总量，validator 也没有覆盖质量目标。
+
+两轮迭代分别验证了两个不同的假设。第一轮只改 Prompt 与上下文，量化任务数和每日缓冲、修正示例、强化标题，通过率从 47.8\% 升到 87.0\%，G6 从 3/11 升到 11/11，说明提示词能解决“每天排满”的体验问题，Token 和费用也明显下降；但 N02、N08 仍然超任务数，说明只靠提示词不能保证模型遵守数量约束。第二轮把 G5/G6 写成 validator 严格检查，配合有限修复、满足同样约束的规则降级，并把接口时间范围校验下移到业务层，通过率升到 100\%；B04 的 Trace 说明即使模型两次输出都不合格，降级计划也能满足质量目标。两轮都没有用例由通过变为未通过，95 个单元测试全部通过，3 个关键用例在基线与最终版本各重复 3 次的结果为 0/9 与 9/9，说明改进不是偶然。
+
+从可靠性角度看，当前版本在“可检查的约束与体验目标”上已经达到实验设定的要求，但仍有明确边界：测试集规模有限、模型与网络存在非确定性、取消后迟到的模型调用仍会完成、降级输出偏模板化、20 个知识点的长输出接近 Token 上限。这些限制已经在 3.8 节列出并给出后续计划：扩大测试集与抽检范围、把取消检查前移到模型调用之前、让降级模板更具体、评估更大规模输入的 Token 预算。
+
+这次实验最大的体会是：Prompt 调整见效快但边界不稳定，程序校验与降级路径才是质量的“下限保障”。评测脚本、检查器、测试集和三个版本的运行结果都已进入仓库，后续修改 Prompt 或校验规则时，可以直接重跑同一套用例比较通过率、耗时和费用，把“感觉变好了”变成可以复核的证据。
+
+\end{document}

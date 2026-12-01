@@ -69,6 +69,22 @@ def load_cases(path: Path) -> list[dict]:
     return cases
 
 
+def load_scores(path: Path) -> dict:
+    """读取人工评分（用例编号 -> 版本 -> {action, reason, note}）；文件不存在时返回空。"""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def merge_scores(records: list[dict], scores: dict) -> None:
+    """把人工评分合并到逐条记录；人工评分只用于质量趋势，不改变自动判断的通过率。"""
+    for row in records:
+        human = (scores.get(row["case_id"]) or {}).get(row["version"])
+        if human:
+            row["human"] = human
+
+
 def git_commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_DIR,
@@ -558,7 +574,7 @@ def print_table(records: list[dict], cases: list[dict], versions: list[str]) -> 
 def print_summary(summary: dict) -> None:
     print()
     print("=" * 112)
-    print(f"{'版本':<44}{'通过':>8}{'通过率':>9}{'生成成功':>9}{'平均耗时':>11}"
+    print(f"{'版本':<44}{'通过':>8}{'通过率':>9}{'生成通过':>9}{'平均耗时':>11}"
           f"{'调用':>6}{'tokens':>9}{'费用(元)':>9}")
     print("-" * 112)
     for version, item in summary.items():
@@ -588,6 +604,10 @@ def main() -> int:
     parser.add_argument("--only", default="", help="只运行指定用例，逗号分隔")
     parser.add_argument("--repeats", type=int, default=0, help="重复运行次数（稳定性检查）")
     parser.add_argument("--repeat-cases", default="", help="重复运行的关键用例，逗号分隔")
+    parser.add_argument("--scores", default=str(REPORTS_DIR / "human_scores.json"),
+                        help="人工评分文件（用例编号 -> 版本 -> action/reason/note）")
+    parser.add_argument("--scores-only", action="store_true",
+                        help="不重新调用模型，只合并人工评分并重算汇总")
     args = parser.parse_args()
 
     versions = [item.strip() for item in args.versions.split(",") if item.strip()]
@@ -606,6 +626,7 @@ def main() -> int:
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    scores = load_scores(Path(args.scores))
     log_dir = out_dir / "logs" / args.tag
     log_dir.mkdir(parents=True, exist_ok=True)
     plan_config.RUN_LOG_PATH = log_dir / "plan_ai_runs.jsonl"
@@ -630,6 +651,33 @@ def main() -> int:
     }
     print(json.dumps(meta, ensure_ascii=False, indent=2))
 
+    if args.scores_only:
+        # 只合并人工评分时保留原始运行元数据（Commit、开始/结束时间），不被当前工作区覆盖
+        summary_path = out_dir / f"exp9-summary-{args.tag}.json"
+        if summary_path.exists():
+            try:
+                meta = json.loads(summary_path.read_text(encoding="utf-8")).get("meta", meta)
+            except json.JSONDecodeError:
+                pass
+        records = []
+        for version in versions:
+            path = out_dir / f"exp9-eval-{version}-{args.tag}.jsonl"
+            if not path.exists():
+                print(f"缺少明细文件：{path}")
+                return 2
+            with path.open(encoding="utf-8") as fp:
+                version_records = [json.loads(line) for line in fp if line.strip()]
+            merge_scores(version_records, scores)
+            records.extend(version_records)
+        summary = summarize(records, versions)
+        compare = compare_table(records, cases, versions)
+        summary_path = out_dir / f"exp9-summary-{args.tag}.json"
+        summary_path.write_text(json.dumps({"meta": meta, "summary": summary, "compare": compare},
+                                           ensure_ascii=False, indent=2), encoding="utf-8")
+        print_summary(summary)
+        print(f"已合并人工评分并重算汇总：{summary_path}")
+        return 0
+
     records: list[dict] = []
     if repeat_cases:
         for version in versions:
@@ -644,6 +692,7 @@ def main() -> int:
         with path.open("w", encoding="utf-8") as fp:
             for record in records:
                 fp.write(json.dumps(record, ensure_ascii=False) + "\n")
+        merge_scores(records, scores)
         summary = summarize(records, versions)
         summary_path = out_dir / f"exp9-summary-{args.tag}.json"
         summary_path.write_text(json.dumps({"meta": meta, "summary": summary},
@@ -672,6 +721,7 @@ def main() -> int:
         records.extend(version_records)
 
     meta["finished_at"] = now()
+    merge_scores(records, scores)
     summary = summarize(records, versions)
     compare = compare_table(records, cases, versions)
     summary_path = out_dir / f"exp9-summary-{args.tag}.json"

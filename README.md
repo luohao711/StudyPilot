@@ -15,6 +15,7 @@
 - `reports/experiment6/`：实验6 LaTeX源文件、循环图、运行截图、运行记录和最终PDF。
 - `reports/experiment7/`：实验7 LaTeX源文件、数据流图、运行截图、评测结果和最终PDF。
 - `reports/experiment8/`：实验8 LaTeX源文件、集成顺序图、状态图、页面截图、E2E记录、试用记录和最终PDF。
+- `reports/experiment9/`：实验9 LaTeX 源文件、23 个用例的评测数据、三版本结果、Trace、人工评分、图表与最终PDF。
 
 ## 运行后端
 
@@ -98,6 +99,26 @@ python3 -m app.tools.plan_eval --methods rule,v05,v06 --tag week2  # 同一评�
 - 接口：`POST /api/plans/generate-ai`（参数 course_id、available_minutes、start_date、save）；
   前端「学习计划」页有“AI 生成计划（带检查）”按钮，显示校验结果、修复次数、耗时和费用。
 
+## 可靠性评测与两轮迭代（实验9）
+
+以实验8的集成版本为起点，对“按掌握度生成考前计划”做可重复评测：23 个用例覆盖正常、边界、异常、越界和集成可靠性；评测通过 `POST /api/plans/ai-jobs` 真实接口执行，每个用例使用独立临时数据库，并用 `STUDYPILOT_FIXED_TODAY` 固定基准日期，保证不同日期重跑一致。
+
+```bash
+cd backend
+source ../tmp/env.sh                                # 仅本机：从 DSH 凭据导出 DEEPSEEK_API_KEY
+python3 -m app.tools.exp9_eval --tag baseline --versions v2   # 基线（实验8，11/23）
+python3 -m app.tools.exp9_eval --tag iter1 --versions v3      # 第一轮 Prompt v3（20/23）
+python3 -m app.tools.exp9_eval --tag iter2 --versions v4      # 第二轮 Prompt v4+程序校验（23/23）
+python3 -m app.tools.exp9_eval --tag stability --versions v2,v4 \
+    --repeats 3 --repeat-cases N01,N07,B05          # 关键用例重复 3 次
+python3 -m app.tools.exp9_eval --tag iter2 --versions v4 --scores-only  # 合并人工评分
+python3 -m app.tools.exp9_trace --tag iter2 --version v4 --case B04     # 查看单条 Trace
+```
+
+- 质量目标 G1—G8、逐条结果、汇总与三版本对比：`reports/experiment9/runs/`。
+- 评测脚本 `app/tools/exp9_eval.py`、独立检查器 `app/tools/exp9_checks.py`、测试集 `backend/eval/exp9_cases.jsonl`、Prompt 快照 `reports/experiment9/versions/`。
+- 结论：通过率 47.8% → 87.0% → 100%，G5（任务数量）、G6（每日缓冲）和 G4（错误提示）两轮修复后全部达标；关键用例重复 3 次由基线 0/9 提升到最终 9/9。
+
 ## 运行前端
 
 ```bash
@@ -117,9 +138,11 @@ python3 -m pytest tests -v
 `tests/test_rag.py` 覆盖知识库片段元数据、分词、检索排序、同义词扩展、引用校验和Prompt版本；
 `tests/test_agent.py` 覆盖工具参数校验、访问范围、重复调用去重、步数/时间限制、工具异常、
 人工确认同意/拒绝和结果核验，共 23 个用例；`tests/test_planning.py` 覆盖 AI 计划原型的输入校验、
-约束校验、修复、降级、保存和接口，共 20 个用例；`tests/test_integration_jobs.py` 覆盖 AI 任务创建、
-重复提交、取消、失败重试、降级、刷新恢复、交错任务和幂等保存，共 20 个用例；加上实验4、实验5的用例，
-全套共 83 个，全部离线执行（正常流程的真实模型调用见命令行运行记录和 `reports/experiment8/runs/`）。
+约束校验、修复、降级、保存和接口（含实验9的 v3/v4 与严格校验），共 24 个用例；
+`tests/test_integration_jobs.py` 覆盖 AI 任务创建、重复提交、取消、失败重试、降级、刷新恢复、
+交错任务和幂等保存，共 20 个用例；`tests/test_exp9_eval.py` 覆盖固定时钟、检查规则与测试集完整性，
+共 8 个用例；加上实验4、实验5的用例，全套共 95 个，全部离线执行
+（正常流程的真实模型调用见 `reports/experiment7/runs/`、`reports/experiment8/runs/` 和 `reports/experiment9/runs/`）。
 
 ## 编译实验报告
 
@@ -141,3 +164,4 @@ xelatex 实验3-软件架构与界面设计.tex
 - `v0.5`：AI 学习计划初版原型（直接调用模型、结构化输出、CLI、15 个样例的评测集与规则基线对比）。
 - `v0.6`：AI 学习计划修订版（约束预处理、Prompt v2、程序校验、有限修复、规则降级、接口与页面入口）。
 - `v0.7`：AI 能力与软件系统集成（任务状态机、后台执行、页面轮询、取消/重试/刷新恢复、幂等保存、错误与降级处理、页面 E2E 与 v0.6/v0.7 对比）。
+- `v0.8`：Harness 可靠性与两轮迭代（23 个用例的可重复评测、固定基准日期与 Trace、Prompt v3/v4、严格程序校验、降级路径适配、错误提示下移，通过率 47.8%→87.0%→100%）。

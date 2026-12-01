@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "tag": "baseline",
+    "started_at": "2026-12-01 09:06:46",
+    "commit": "f56f31b",
+    "python": "3.13.9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "model": "deepseek-chat",
+    "temperature": 0.3,
+    "max_tokens": 2000,
+    "timeout_seconds": 45.0,
+    "max_repair": 1,
+    "simulation_enabled": true,
+    "cases": 23,
+    "versions": [
+      "v2"
+    ],
+    "base_dates": [
+      "2026-11-24"
+    ],
+    "logs": "/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/reports/experiment9/runs/logs/baseline",
+    "finished_at": "2026-12-01 09:08:33"
+  },
+  "summary": {
+    "v2": {
+      "label": "基线 v0.7（Prompt v2，实验8集成版本）",
+      "cases": 23,
+      "executed": 23,
+      "scored_total": 23,
+      "passed": 11,
+      "pass_rate": 0.4783,
+      "generate_cases": 13,
+      "generate_passed": 2,
+      "reject_cases": 5,
+      "reject_passed": 4,
+      "harness_cases": 5,
+      "harness_passed": 5,
+      "avg_latency_ms_all_generate": 6412,
+      "avg_latency_ms_generate_success": 6412,
+      "avg_model_latency_ms": 6301.0,
+      "total_calls": 23,
+      "total_tokens": 38119,
+      "total_cost_yuan": 0.14474,
+      "result_status": {
+        "success": 12,
+        "fallback": 1
+      },
+      "fallback_cases": [
+        "N04"
+      ],
+      "goal_rates": {
+        "G1": "52/52",
+        "G2": "84/84",
+        "G3": "2/2",
+        "G4": "4/5",
+        "G5": "6/13",
+        "G6": "3/11",
+        "G7": "27/27",
+        "G8": "9/9"
+      },
+      "check_rates": {
+        "canceled": "1/1",
+        "capacity": "13/13",
+        "confirm": "13/13",
+        "confirm_idempotent": "1/1",
+        "coverage": "11/11",
+        "daily_buffer": "3/11",
+        "daily_cap": "13/13",
+        "date": "13/13",
+        "deduplicated": "1/1",
+        "failed_terminal": "1/1",
+        "failed_with_timeout": "1/1",
+        "late_result_discarded": "1/1",
+        "max_tasks": "13/13",
+        "minutes": "13/13",
+        "notes": "2/2",
+        "one_model_call": "1/1",
+        "priority": "8/8",
+        "reason_text": "13/13",
+        "reject_code": "4/5",
+        "result_persisted": "1/1",
+        "retry_succeeded": "1/1",
+        "same_job": "1/1",
+        "schema": "13/13",
+        "summary_text": "13/13",
+        "task_density": "6/13",
+        "title_quality": "13/13",
+        "trace": "13/13"
+      },
+      "avg_human_action": 3.4,
+      "avg_human_reason": 3.6,
+      "failed_cases": [
+        {
+          "case_id": "N01",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N02",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N03",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N04",
+          "category": "normal",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N05",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N06",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N07",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N08",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B03",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B04",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B05",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "O02",
+          "category": "out_of_scope",
+          "issues": [
+            "reject_code"
+          ],
+          "status": "rejected",
+          "error": "INVALID_PARAMETER"
+        }
+      ],
+      "not_executed": []
+    }
+  },
+  "compare": {
+    "versions": [
+      "v2"
+    ],
+    "rows": [
+      {
+        "case_id": "N01",
+        "category": "normal",
+        "title": "软件工程考前两周计划",
+        "v2": "失败(task_density)"
+      },
+      {
+        "case_id": "N02",
+        "category": "normal",
+        "title": "高等数学三知识点计划",
+        "v2": "失败(task_density,daily_buffer)"
+      },
+      {
+        "case_id": "N03",
+        "category": "normal",
+        "title": "数据结构复习计划",
+        "v2": "失败(task_density)"
+      },
+      {
+        "case_id": "N04",
+        "category": "normal",
+        "title": "英语六知识点长窗口计划",
+        "v2": "失败(daily_buffer)"
+      },
+      {
+        "case_id": "N05",
+        "category": "normal",
+        "title": "五天五知识点冲刺计划",
+        "v2": "失败(task_density,daily_buffer)"
+      },
+      {
+        "case_id": "N06",
+        "category": "normal",
+        "title": "高掌握度课程计划",
+        "v2": "失败(task_density,daily_buffer)"
+      },
+      {
+        "case_id": "N07",
+        "category": "normal",
+        "title": "八知识点全部低掌握度",
+        "v2": "失败(task_density,daily_buffer)"
+      },
+      {
+        "case_id": "N08",
+        "category": "normal",
+        "title": "单知识点小课程",
+        "v2": "失败(task_density)"
+      },
+      {
+        "case_id": "B01",
+        "category": "boundary",
+        "title": "考试前一天十知识点",
+        "v2": "通过"
+      },
+      {
+        "case_id": "B02",
+        "category": "boundary",
+        "title": "三天窗口每天30分钟",
+        "v2": "通过"
+      },
+      {
+        "case_id": "B03",
+        "category": "boundary",
+        "title": "单日窗口两个知识点",
+        "v2": "失败(daily_buffer)"
+      },
+      {
+        "case_id": "B04",
+        "category": "boundary",
+        "title": "单日窗口三个知识点紧预算",
+        "v2": "失败(daily_buffer)"
+      },
+      {
+        "case_id": "B05",
+        "category": "boundary",
+        "title": "二十知识点上限规模",
+        "v2": "失败(daily_buffer)"
+      },
+      {
+        "case_id": "A01",
+        "category": "abnormal",
+        "title": "没有考试目标",
+        "v2": "通过"
+      },
+      {
+        "case_id": "A02",
+        "category": "abnormal",
+        "title": "没有知识点掌握度",
+        "v2": "通过"
+      },
+      {
+        "case_id": "A03",
+        "category": "abnormal",
+        "title": "考试日期已过",
+        "v2": "通过"
+      },
+      {
+        "case_id": "O01",
+        "category": "out_of_scope",
+        "title": "知识点数量超出上限",
+        "v2": "通过"
+      },
+      {
+        "case_id": "O02",
+        "category": "out_of_scope",
+        "title": "每日可用时间过少",
+        "v2": "失败(reject_code)"
+      },
+      {
+        "case_id": "R01",
+        "category": "reliability",
+        "title": "模型超时任务失败后可重试",
+        "v2": "通过"
+      },
+      {
+        "case_id": "R02",
+        "category": "reliability",
+        "title": "模型服务异常任务失败",
+        "v2": "通过"
+      },
+      {
+        "case_id": "R03",
+        "category": "reliability",
+        "title": "幂等键重复提交只调用一次模型",
+        "v2": "通过"
+      },
+      {
+        "case_id": "R04",
+        "category": "reliability",
+        "title": "取消后迟到结果被丢弃",
+        "v2": "通过"
+      },
+      {
+        "case_id": "R05",
+        "category": "reliability",
+        "title": "刷新可恢复结果且保存幂等",
+        "v2": "通过"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+\begin{longtable}{@{}L{0.8cm} L{1.6cm} L{1.5cm} L{1.4cm} L{6.0cm} L{1.7cm} L{1.1cm}@{}}
+\caption{基线（v0.7 / Prompt v2）逐条执行结果}\label{tab:baseline}\\
+\toprule
+编号 & 类别 & 任务状态 & 判断 & 未通过项 & 耗时(ms) & 调用 \\
+\midrule
+\endfirsthead
+\toprule
+编号 & 类别 & 任务状态 & 判断 & 未通过项 & 耗时(ms) & 调用 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{N01} & normal & 成功 & 未通过 & 密度 & 6036 & 2 \\
+\texttt{N02} & normal & 成功 & 未通过 & 密度、缓冲 & 4353 & 1 \\
+\texttt{N03} & normal & 成功 & 未通过 & 密度 & 7871 & 2 \\
+\texttt{N04} & normal & 成功 & 未通过 & 缓冲 & 19134 & 2 \\
+\texttt{N05} & normal & 成功 & 未通过 & 密度、缓冲 & 7526 & 1 \\
+\texttt{N06} & normal & 成功 & 未通过 & 密度、缓冲 & 3164 & 1 \\
+\texttt{N07} & normal & 成功 & 未通过 & 密度、缓冲 & 4793 & 1 \\
+\texttt{N08} & normal & 成功 & 未通过 & 密度 & 2530 & 1 \\
+\texttt{B01} & boundary & 成功 & 通过 & — & 4587 & 2 \\
+\texttt{B02} & boundary & 成功 & 通过 & — & 3328 & 1 \\
+\texttt{B03} & boundary & 成功 & 未通过 & 缓冲 & 2720 & 1 \\
+\texttt{B04} & boundary & 成功 & 未通过 & 缓冲 & 2724 & 1 \\
+\texttt{B05} & boundary & 成功 & 未通过 & 缓冲 & 14590 & 2 \\
+\texttt{A01} & abnormal & 拒绝 & 通过 & — & 0 & 0 \\
+\texttt{A02} & abnormal & 拒绝 & 通过 & — & 0 & 0 \\
+\texttt{A03} & abnormal & 拒绝 & 通过 & — & 0 & 0 \\
+\texttt{O01} & out\_of\_scope & 拒绝 & 通过 & — & 0 & 0 \\
+\texttt{O02} & out\_of\_scope & 拒绝 & 未通过 & 提示 & 0 & 0 \\
+\texttt{R01} & reliability & 可靠性 & 通过 & — & 4827 & 1 \\
+\texttt{R02} & reliability & 可靠性 & 通过 & — & 242 & 0 \\
+\texttt{R03} & reliability & 可靠性 & 通过 & — & 6441 & 2 \\
+\texttt{R04} & reliability & 可靠性 & 通过 & — & 8610 & 0 \\
+\texttt{R05} & reliability & 可靠性 & 通过 & — & 9208 & 2 \\
+\end{longtable}

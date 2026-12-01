@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "tag": "stability",
+    "started_at": "2026-12-01 09:12:56",
+    "commit": "6776ea3",
+    "python": "3.13.9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "model": "deepseek-chat",
+    "temperature": 0.3,
+    "max_tokens": 2000,
+    "timeout_seconds": 45.0,
+    "max_repair": 1,
+    "simulation_enabled": true,
+    "cases": 23,
+    "versions": [
+      "v2",
+      "v4"
+    ],
+    "base_dates": [
+      "2026-11-24"
+    ],
+    "logs": "/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/reports/experiment9/runs/logs/stability"
+  },
+  "summary": {
+    "v2": {
+      "label": "基线 v0.7（Prompt v2，实验8集成版本）",
+      "cases": 9,
+      "executed": 9,
+      "scored_total": 9,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "generate_cases": 9,
+      "generate_passed": 0,
+      "reject_cases": 0,
+      "reject_passed": 0,
+      "harness_cases": 0,
+      "harness_passed": 0,
+      "avg_latency_ms_all_generate": 8499.0,
+      "avg_latency_ms_generate_success": 8499.0,
+      "avg_model_latency_ms": 8367.0,
+      "total_calls": 14,
+      "total_tokens": 32773,
+      "total_cost_yuan": 0.140582,
+      "result_status": {
+        "success": 9
+      },
+      "fallback_cases": [],
+      "goal_rates": {
+        "G1": "36/36",
+        "G2": "60/60",
+        "G5": "3/9",
+        "G6": "1/9",
+        "G7": "18/18"
+      },
+      "check_rates": {
+        "capacity": "9/9",
+        "confirm": "9/9",
+        "coverage": "9/9",
+        "daily_buffer": "1/9",
+        "daily_cap": "9/9",
+        "date": "9/9",
+        "max_tasks": "9/9",
+        "minutes": "9/9",
+        "priority": "6/6",
+        "reason_text": "9/9",
+        "schema": "9/9",
+        "summary_text": "9/9",
+        "task_density": "3/9",
+        "title_quality": "9/9",
+        "trace": "9/9"
+      },
+      "avg_human_action": null,
+      "avg_human_reason": null,
+      "failed_cases": [
+        {
+          "case_id": "N01",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N07",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B05",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N01",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N07",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B05",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N01",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N07",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B05",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        }
+      ],
+      "not_executed": []
+    },
+    "v4": {
+      "label": "第二轮 v0.8-b（Prompt v4 + 程序校验与上下文）",
+      "cases": 9,
+      "executed": 9,
+      "scored_total": 9,
+      "passed": 9,
+      "pass_rate": 1.0,
+      "generate_cases": 9,
+      "generate_passed": 9,
+      "reject_cases": 0,
+      "reject_passed": 0,
+      "harness_cases": 0,
+      "harness_passed": 0,
+      "avg_latency_ms_all_generate": 6562.0,
+      "avg_latency_ms_generate_success": 6562.0,
+      "avg_model_latency_ms": 6439.0,
+      "total_calls": 11,
+      "total_tokens": 24596,
+      "total_cost_yuan": 0.100468,
+      "result_status": {
+        "success": 9
+      },
+      "fallback_cases": [],
+      "goal_rates": {
+        "G1": "36/36",
+        "G2": "60/60",
+        "G5": "9/9",
+        "G6": "9/9",
+        "G7": "18/18"
+      },
+      "check_rates": {
+        "capacity": "9/9",
+        "confirm": "9/9",
+        "coverage": "9/9",
+        "daily_buffer": "9/9",
+        "daily_cap": "9/9",
+        "date": "9/9",
+        "max_tasks": "9/9",
+        "minutes": "9/9",
+        "priority": "6/6",
+        "reason_text": "9/9",
+        "schema": "9/9",
+        "summary_text": "9/9",
+        "task_density": "9/9",
+        "title_quality": "9/9",
+        "trace": "9/9"
+      },
+      "avg_human_action": null,
+      "avg_human_reason": null,
+      "failed_cases": [],
+      "not_executed": []
+    }
+  }
+}

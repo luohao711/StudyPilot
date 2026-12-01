@@ -1,0 +1,36 @@
+\begin{longtable}{@{}L{0.8cm} L{1.7cm} L{3.4cm} L{3.4cm} L{3.4cm}@{}}
+\caption{三个版本的逐用例对比（同一测试集、同一判断规则）}\label{tab:compare}\\
+\toprule
+编号 & 类别 & 基线 v0.7 & 第一轮 v0.8-a & 第二轮 v0.8-b \\
+\midrule
+\endfirsthead
+\toprule
+编号 & 类别 & 基线 v0.7 & 第一轮 v0.8-a & 第二轮 v0.8-b \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{N01} & normal & 失败（密度） & 通过 & 通过 \\
+\texttt{N02} & normal & 失败（密度、缓冲） & 失败（密度） & 通过 \\
+\texttt{N03} & normal & 失败（密度） & 通过 & 通过 \\
+\texttt{N04} & normal & 失败（缓冲） & 通过 & 通过 \\
+\texttt{N05} & normal & 失败（密度、缓冲） & 通过 & 通过 \\
+\texttt{N06} & normal & 失败（密度、缓冲） & 通过 & 通过 \\
+\texttt{N07} & normal & 失败（密度、缓冲） & 通过 & 通过 \\
+\texttt{N08} & normal & 失败（密度） & 失败（密度） & 通过 \\
+\texttt{B01} & boundary & 通过 & 通过 & 通过 \\
+\texttt{B02} & boundary & 通过 & 通过 & 通过 \\
+\texttt{B03} & boundary & 失败（缓冲） & 通过 & 通过 \\
+\texttt{B04} & boundary & 失败（缓冲） & 通过 & 通过 \\
+\texttt{B05} & boundary & 失败（缓冲） & 通过 & 通过 \\
+\texttt{A01} & abnormal & 通过 & 通过 & 通过 \\
+\texttt{A02} & abnormal & 通过 & 通过 & 通过 \\
+\texttt{A03} & abnormal & 通过 & 通过 & 通过 \\
+\texttt{O01} & out\_of\_scope & 通过 & 通过 & 通过 \\
+\texttt{O02} & out\_of\_scope & 失败（提示） & 失败（提示） & 通过 \\
+\texttt{R01} & reliability & 通过 & 通过 & 通过 \\
+\texttt{R02} & reliability & 通过 & 通过 & 通过 \\
+\texttt{R03} & reliability & 通过 & 通过 & 通过 \\
+\texttt{R04} & reliability & 通过 & 通过 & 通过 \\
+\texttt{R05} & reliability & 通过 & 通过 & 通过 \\
+\end{longtable}

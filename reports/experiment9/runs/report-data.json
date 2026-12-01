@@ -1,0 +1,1706 @@
+{
+  "versions": [
+    "v2",
+    "v3",
+    "v4"
+  ],
+  "summaries": {
+    "v2": {
+      "label": "基线 v0.7（Prompt v2）",
+      "cases": 23,
+      "executed": 23,
+      "scored_total": 23,
+      "passed": 11,
+      "pass_rate": 0.4783,
+      "generate_cases": 13,
+      "generate_passed": 2,
+      "reject_cases": 5,
+      "reject_passed": 4,
+      "harness_cases": 5,
+      "harness_passed": 5,
+      "avg_latency_ms_all_generate": 6412,
+      "avg_latency_ms_generate_success": 6412,
+      "avg_model_latency_ms": 6301.0,
+      "total_calls": 23,
+      "total_tokens": 38119,
+      "total_cost_yuan": 0.14474,
+      "result_status": {
+        "success": 12,
+        "fallback": 1
+      },
+      "fallback_cases": [
+        "N04"
+      ],
+      "goal_rates": {
+        "G1": "52/52",
+        "G2": "84/84",
+        "G3": "2/2",
+        "G4": "4/5",
+        "G5": "6/13",
+        "G6": "3/11",
+        "G7": "27/27",
+        "G8": "9/9"
+      },
+      "check_rates": {
+        "canceled": "1/1",
+        "capacity": "13/13",
+        "confirm": "13/13",
+        "confirm_idempotent": "1/1",
+        "coverage": "11/11",
+        "daily_buffer": "3/11",
+        "daily_cap": "13/13",
+        "date": "13/13",
+        "deduplicated": "1/1",
+        "failed_terminal": "1/1",
+        "failed_with_timeout": "1/1",
+        "late_result_discarded": "1/1",
+        "max_tasks": "13/13",
+        "minutes": "13/13",
+        "notes": "2/2",
+        "one_model_call": "1/1",
+        "priority": "8/8",
+        "reason_text": "13/13",
+        "reject_code": "4/5",
+        "result_persisted": "1/1",
+        "retry_succeeded": "1/1",
+        "same_job": "1/1",
+        "schema": "13/13",
+        "summary_text": "13/13",
+        "task_density": "6/13",
+        "title_quality": "13/13",
+        "trace": "13/13"
+      },
+      "avg_human_action": 3.4,
+      "avg_human_reason": 3.6,
+      "failed_cases": [
+        {
+          "case_id": "N01",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N02",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N03",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N04",
+          "category": "normal",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N05",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N06",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N07",
+          "category": "normal",
+          "issues": [
+            "task_density",
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N08",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B03",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B04",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "B05",
+          "category": "boundary",
+          "issues": [
+            "daily_buffer"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "O02",
+          "category": "out_of_scope",
+          "issues": [
+            "reject_code"
+          ],
+          "status": "rejected",
+          "error": "INVALID_PARAMETER"
+        }
+      ],
+      "not_executed": []
+    },
+    "v3": {
+      "label": "第一轮 v0.8-a（Prompt v3）",
+      "cases": 23,
+      "executed": 23,
+      "scored_total": 23,
+      "passed": 20,
+      "pass_rate": 0.8696,
+      "generate_cases": 13,
+      "generate_passed": 11,
+      "reject_cases": 5,
+      "reject_passed": 4,
+      "harness_cases": 5,
+      "harness_passed": 5,
+      "avg_latency_ms_all_generate": 6728.0,
+      "avg_latency_ms_generate_success": 6728.0,
+      "avg_model_latency_ms": 6610.0,
+      "total_calls": 17,
+      "total_tokens": 25482,
+      "total_cost_yuan": 0.09195,
+      "result_status": {
+        "success": 13
+      },
+      "fallback_cases": [],
+      "goal_rates": {
+        "G1": "52/52",
+        "G2": "84/84",
+        "G3": "2/2",
+        "G4": "4/5",
+        "G5": "11/13",
+        "G6": "11/11",
+        "G7": "27/27",
+        "G8": "9/9"
+      },
+      "check_rates": {
+        "canceled": "1/1",
+        "capacity": "13/13",
+        "confirm": "13/13",
+        "confirm_idempotent": "1/1",
+        "coverage": "11/11",
+        "daily_buffer": "11/11",
+        "daily_cap": "13/13",
+        "date": "13/13",
+        "deduplicated": "1/1",
+        "failed_terminal": "1/1",
+        "failed_with_timeout": "1/1",
+        "late_result_discarded": "1/1",
+        "max_tasks": "13/13",
+        "minutes": "13/13",
+        "notes": "2/2",
+        "one_model_call": "1/1",
+        "priority": "8/8",
+        "reason_text": "13/13",
+        "reject_code": "4/5",
+        "result_persisted": "1/1",
+        "retry_succeeded": "1/1",
+        "same_job": "1/1",
+        "schema": "13/13",
+        "summary_text": "13/13",
+        "task_density": "11/13",
+        "title_quality": "13/13",
+        "trace": "13/13"
+      },
+      "avg_human_action": 4.8,
+      "avg_human_reason": 4.8,
+      "failed_cases": [
+        {
+          "case_id": "N02",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "N08",
+          "category": "normal",
+          "issues": [
+            "task_density"
+          ],
+          "status": "succeeded",
+          "error": null
+        },
+        {
+          "case_id": "O02",
+          "category": "out_of_scope",
+          "issues": [
+            "reject_code"
+          ],
+          "status": "rejected",
+          "error": "INVALID_PARAMETER"
+        }
+      ],
+      "not_executed": []
+    },
+    "v4": {
+      "label": "第二轮 v0.8-b（Prompt v4+程序校验）",
+      "cases": 23,
+      "executed": 23,
+      "scored_total": 23,
+      "passed": 23,
+      "pass_rate": 1.0,
+      "generate_cases": 13,
+      "generate_passed": 13,
+      "reject_cases": 5,
+      "reject_passed": 5,
+      "harness_cases": 5,
+      "harness_passed": 5,
+      "avg_latency_ms_all_generate": 5616.0,
+      "avg_latency_ms_generate_success": 5616.0,
+      "avg_model_latency_ms": 5494.0,
+      "total_calls": 21,
+      "total_tokens": 35893,
+      "total_cost_yuan": 0.123596,
+      "result_status": {
+        "success": 12,
+        "fallback": 1
+      },
+      "fallback_cases": [
+        "B04"
+      ],
+      "goal_rates": {
+        "G1": "52/52",
+        "G2": "84/84",
+        "G3": "2/2",
+        "G4": "5/5",
+        "G5": "13/13",
+        "G6": "11/11",
+        "G7": "27/27",
+        "G8": "9/9"
+      },
+      "check_rates": {
+        "canceled": "1/1",
+        "capacity": "13/13",
+        "confirm": "13/13",
+        "confirm_idempotent": "1/1",
+        "coverage": "11/11",
+        "daily_buffer": "11/11",
+        "daily_cap": "13/13",
+        "date": "13/13",
+        "deduplicated": "1/1",
+        "failed_terminal": "1/1",
+        "failed_with_timeout": "1/1",
+        "late_result_discarded": "1/1",
+        "max_tasks": "13/13",
+        "minutes": "13/13",
+        "notes": "2/2",
+        "one_model_call": "1/1",
+        "priority": "8/8",
+        "reason_text": "13/13",
+        "reject_code": "5/5",
+        "result_persisted": "1/1",
+        "retry_succeeded": "1/1",
+        "same_job": "1/1",
+        "schema": "13/13",
+        "summary_text": "13/13",
+        "task_density": "13/13",
+        "title_quality": "13/13",
+        "trace": "13/13"
+      },
+      "avg_human_action": 4.8,
+      "avg_human_reason": 4.8,
+      "failed_cases": [],
+      "not_executed": []
+    }
+  },
+  "compare": [
+    {
+      "case_id": "N01",
+      "category": "normal",
+      "title": "软件工程考前两周计划",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density"
+        ],
+        "task_count": 7,
+        "max_daily": 60,
+        "density_limit": 6,
+        "buffer": 96,
+        "calls": 2,
+        "total_ms": 6036,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 6,
+        "max_daily": 40,
+        "density_limit": 6,
+        "buffer": 96,
+        "calls": 1,
+        "total_ms": 8757,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 6,
+        "max_daily": 60,
+        "density_limit": 6,
+        "buffer": 96,
+        "calls": 1,
+        "total_ms": 5633,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "N02",
+      "category": "normal",
+      "title": "高等数学三知识点计划",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 6,
+        "max_daily": 90,
+        "density_limit": 4,
+        "buffer": 72,
+        "calls": 1,
+        "total_ms": 4353,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density"
+        ],
+        "task_count": 5,
+        "max_daily": 40,
+        "density_limit": 4,
+        "buffer": 72,
+        "calls": 1,
+        "total_ms": 11025,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 4,
+        "max_daily": 35,
+        "density_limit": 4,
+        "buffer": 72,
+        "calls": 2,
+        "total_ms": 6686,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "N03",
+      "category": "normal",
+      "title": "数据结构复习计划",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density"
+        ],
+        "task_count": 5,
+        "max_daily": 60,
+        "density_limit": 4,
+        "buffer": 120,
+        "calls": 2,
+        "total_ms": 7871,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 4,
+        "max_daily": 40,
+        "density_limit": 4,
+        "buffer": 120,
+        "calls": 1,
+        "total_ms": 2561,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 4,
+        "max_daily": 40,
+        "density_limit": 4,
+        "buffer": 120,
+        "calls": 1,
+        "total_ms": 2729,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "N04",
+      "category": "normal",
+      "title": "英语六知识点长窗口计划",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "daily_buffer"
+        ],
+        "task_count": 6,
+        "max_daily": 50,
+        "density_limit": 9,
+        "buffer": 48,
+        "calls": 2,
+        "total_ms": 19134,
+        "result_status": "fallback",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 8,
+        "max_daily": 30,
+        "density_limit": 9,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 11453,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 9,
+        "max_daily": 30,
+        "density_limit": 9,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 3968,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "N05",
+      "category": "normal",
+      "title": "五天五知识点冲刺计划",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 10,
+        "max_daily": 100,
+        "density_limit": 7,
+        "buffer": 80,
+        "calls": 1,
+        "total_ms": 7526,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 7,
+        "max_daily": 70,
+        "density_limit": 7,
+        "buffer": 80,
+        "calls": 1,
+        "total_ms": 5006,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 7,
+        "max_daily": 55,
+        "density_limit": 7,
+        "buffer": 80,
+        "calls": 1,
+        "total_ms": 3342,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "N06",
+      "category": "normal",
+      "title": "高掌握度课程计划",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 8,
+        "max_daily": 40,
+        "density_limit": 6,
+        "buffer": 36,
+        "calls": 1,
+        "total_ms": 3164,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 4,
+        "max_daily": 30,
+        "density_limit": 6,
+        "buffer": 36,
+        "calls": 1,
+        "total_ms": 4394,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 5,
+        "max_daily": 30,
+        "density_limit": 6,
+        "buffer": 36,
+        "calls": 1,
+        "total_ms": 3534,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "N07",
+      "category": "normal",
+      "title": "八知识点全部低掌握度",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 16,
+        "max_daily": 90,
+        "density_limit": 12,
+        "buffer": 72,
+        "calls": 1,
+        "total_ms": 4793,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 11,
+        "max_daily": 70,
+        "density_limit": 12,
+        "buffer": 72,
+        "calls": 1,
+        "total_ms": 5423,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 11,
+        "max_daily": 70,
+        "density_limit": 12,
+        "buffer": 72,
+        "calls": 1,
+        "total_ms": 5860,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "N08",
+      "category": "normal",
+      "title": "单知识点小课程",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density"
+        ],
+        "task_count": 2,
+        "max_daily": 30,
+        "density_limit": 1,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 2530,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "task_density"
+        ],
+        "task_count": 2,
+        "max_daily": 30,
+        "density_limit": 1,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 3131,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 1,
+        "max_daily": 40,
+        "density_limit": 1,
+        "buffer": 48,
+        "calls": 2,
+        "total_ms": 5660,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "B01",
+      "category": "boundary",
+      "title": "考试前一天十知识点",
+      "v2": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 3,
+        "max_daily": 120,
+        "density_limit": 15,
+        "buffer": null,
+        "calls": 2,
+        "total_ms": 4587,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 3,
+        "max_daily": 90,
+        "density_limit": 15,
+        "buffer": null,
+        "calls": 2,
+        "total_ms": 10432,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 3,
+        "max_daily": 96,
+        "density_limit": 15,
+        "buffer": null,
+        "calls": 2,
+        "total_ms": 7937,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "B02",
+      "category": "boundary",
+      "title": "三天窗口每天30分钟",
+      "v2": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 3,
+        "max_daily": 30,
+        "density_limit": 12,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 3328,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 6,
+        "max_daily": 24,
+        "density_limit": 12,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 3762,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 6,
+        "max_daily": 24,
+        "density_limit": 12,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 4391,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "B03",
+      "category": "boundary",
+      "title": "单日窗口两个知识点",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "daily_buffer"
+        ],
+        "task_count": 2,
+        "max_daily": 60,
+        "density_limit": 3,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 2720,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 2,
+        "max_daily": 48,
+        "density_limit": 3,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 2513,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 3,
+        "max_daily": 48,
+        "density_limit": 3,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 4181,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "B04",
+      "category": "boundary",
+      "title": "单日窗口三个知识点紧预算",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "daily_buffer"
+        ],
+        "task_count": 3,
+        "max_daily": 60,
+        "density_limit": 4,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 2724,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 3,
+        "max_daily": 45,
+        "density_limit": 4,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 5237,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 3,
+        "max_daily": 48,
+        "density_limit": 4,
+        "buffer": 48,
+        "calls": 2,
+        "total_ms": 6099,
+        "result_status": "fallback",
+        "human": null
+      }
+    },
+    {
+      "case_id": "B05",
+      "category": "boundary",
+      "title": "二十知识点上限规模",
+      "v2": {
+        "status": "succeeded",
+        "passed": false,
+        "issues": [
+          "daily_buffer"
+        ],
+        "task_count": 20,
+        "max_daily": 60,
+        "density_limit": 30,
+        "buffer": 48,
+        "calls": 2,
+        "total_ms": 14590,
+        "result_status": "success",
+        "human": null
+      },
+      "v3": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 20,
+        "max_daily": 45,
+        "density_limit": 30,
+        "buffer": 48,
+        "calls": 1,
+        "total_ms": 13764,
+        "result_status": "success",
+        "human": null
+      },
+      "v4": {
+        "status": "succeeded",
+        "passed": true,
+        "issues": [],
+        "task_count": 20,
+        "max_daily": 45,
+        "density_limit": 30,
+        "buffer": 48,
+        "calls": 2,
+        "total_ms": 12985,
+        "result_status": "success",
+        "human": null
+      }
+    },
+    {
+      "case_id": "A01",
+      "category": "abnormal",
+      "title": "没有考试目标",
+      "v2": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "A02",
+      "category": "abnormal",
+      "title": "没有知识点掌握度",
+      "v2": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "A03",
+      "category": "abnormal",
+      "title": "考试日期已过",
+      "v2": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "O01",
+      "category": "out_of_scope",
+      "title": "知识点数量超出上限",
+      "v2": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "O02",
+      "category": "out_of_scope",
+      "title": "每日可用时间过少",
+      "v2": {
+        "status": "rejected",
+        "passed": false,
+        "issues": [
+          "reject_code"
+        ],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "rejected",
+        "passed": false,
+        "issues": [
+          "reject_code"
+        ],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "rejected",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 0,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "R01",
+      "category": "reliability",
+      "title": "模型超时任务失败后可重试",
+      "v2": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 4827,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 6695,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 3989,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "R02",
+      "category": "reliability",
+      "title": "模型服务异常任务失败",
+      "v2": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 242,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 228,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 0,
+        "total_ms": 215,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "R03",
+      "category": "reliability",
+      "title": "幂等键重复提交只调用一次模型",
+      "v2": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 2,
+        "total_ms": 6441,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 3127,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 2943,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "R04",
+      "category": "reliability",
+      "title": "取消后迟到结果被丢弃",
+      "v2": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": null,
+        "total_ms": 8610,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": null,
+        "total_ms": 5257,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": null,
+        "total_ms": 5884,
+        "result_status": null,
+        "human": null
+      }
+    },
+    {
+      "case_id": "R05",
+      "category": "reliability",
+      "title": "刷新可恢复结果且保存幂等",
+      "v2": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 2,
+        "total_ms": 9208,
+        "result_status": null,
+        "human": null
+      },
+      "v3": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 3557,
+        "result_status": null,
+        "human": null
+      },
+      "v4": {
+        "status": "harness",
+        "passed": true,
+        "issues": [],
+        "task_count": null,
+        "max_daily": null,
+        "density_limit": null,
+        "buffer": null,
+        "calls": 1,
+        "total_ms": 3973,
+        "result_status": null,
+        "human": null
+      }
+    }
+  ],
+  "stability": {
+    "v2": [
+      {
+        "case_id": "N01",
+        "repeat": 1,
+        "passed": false,
+        "issues": [
+          "task_density"
+        ],
+        "task_count": 8,
+        "max_daily": 60,
+        "buffer": 96,
+        "total_ms": 4634
+      },
+      {
+        "case_id": "N07",
+        "repeat": 1,
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 16,
+        "max_daily": 90,
+        "buffer": 72,
+        "total_ms": 9356
+      },
+      {
+        "case_id": "B05",
+        "repeat": 1,
+        "passed": false,
+        "issues": [
+          "daily_buffer"
+        ],
+        "task_count": 20,
+        "max_daily": 60,
+        "buffer": 48,
+        "total_ms": 10336
+      },
+      {
+        "case_id": "N01",
+        "repeat": 2,
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 8,
+        "max_daily": 120,
+        "buffer": 96,
+        "total_ms": 3718
+      },
+      {
+        "case_id": "N07",
+        "repeat": 2,
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 16,
+        "max_daily": 90,
+        "buffer": 72,
+        "total_ms": 5174
+      },
+      {
+        "case_id": "B05",
+        "repeat": 2,
+        "passed": false,
+        "issues": [
+          "daily_buffer"
+        ],
+        "task_count": 20,
+        "max_daily": 60,
+        "buffer": 48,
+        "total_ms": 10172
+      },
+      {
+        "case_id": "N01",
+        "repeat": 3,
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 8,
+        "max_daily": 120,
+        "buffer": 96,
+        "total_ms": 14103
+      },
+      {
+        "case_id": "N07",
+        "repeat": 3,
+        "passed": false,
+        "issues": [
+          "task_density",
+          "daily_buffer"
+        ],
+        "task_count": 16,
+        "max_daily": 90,
+        "buffer": 72,
+        "total_ms": 8592
+      },
+      {
+        "case_id": "B05",
+        "repeat": 3,
+        "passed": false,
+        "issues": [
+          "daily_buffer"
+        ],
+        "task_count": 20,
+        "max_daily": 60,
+        "buffer": 48,
+        "total_ms": 10409
+      }
+    ],
+    "v4": [
+      {
+        "case_id": "N01",
+        "repeat": 1,
+        "passed": true,
+        "issues": [],
+        "task_count": 6,
+        "max_daily": 40,
+        "buffer": 96,
+        "total_ms": 4835
+      },
+      {
+        "case_id": "N07",
+        "repeat": 1,
+        "passed": true,
+        "issues": [],
+        "task_count": 10,
+        "max_daily": 70,
+        "buffer": 72,
+        "total_ms": 4565
+      },
+      {
+        "case_id": "B05",
+        "repeat": 1,
+        "passed": true,
+        "issues": [],
+        "task_count": 20,
+        "max_daily": 45,
+        "buffer": 48,
+        "total_ms": 8107
+      },
+      {
+        "case_id": "N01",
+        "repeat": 2,
+        "passed": true,
+        "issues": [],
+        "task_count": 6,
+        "max_daily": 40,
+        "buffer": 96,
+        "total_ms": 4573
+      },
+      {
+        "case_id": "N07",
+        "repeat": 2,
+        "passed": true,
+        "issues": [],
+        "task_count": 10,
+        "max_daily": 70,
+        "buffer": 72,
+        "total_ms": 4635
+      },
+      {
+        "case_id": "B05",
+        "repeat": 2,
+        "passed": true,
+        "issues": [],
+        "task_count": 20,
+        "max_daily": 45,
+        "buffer": 48,
+        "total_ms": 9517
+      },
+      {
+        "case_id": "N01",
+        "repeat": 3,
+        "passed": true,
+        "issues": [],
+        "task_count": 6,
+        "max_daily": 40,
+        "buffer": 96,
+        "total_ms": 4603
+      },
+      {
+        "case_id": "N07",
+        "repeat": 3,
+        "passed": true,
+        "issues": [],
+        "task_count": 11,
+        "max_daily": 70,
+        "buffer": 72,
+        "total_ms": 6460
+      },
+      {
+        "case_id": "B05",
+        "repeat": 3,
+        "passed": true,
+        "issues": [],
+        "task_count": 20,
+        "max_daily": 48,
+        "buffer": 48,
+        "total_ms": 11766
+      }
+    ]
+  },
+  "human": {
+    "N01": {
+      "v2": {
+        "action": 4,
+        "reason": 4,
+        "note": "任务写清动作和内容，理由引用掌握度；但 4 个知识点排 7 个任务、每天 60 分钟，偏密"
+      },
+      "v3": {
+        "action": 5,
+        "reason": 5,
+        "note": "先梳理再练习，薄弱点在前，理由与掌握度一致，任务量 6 个适中"
+      },
+      "v4": {
+        "action": 5,
+        "reason": 5,
+        "note": "每点一个任务只给最薄弱两点补练习，动作具体、理由清楚"
+      }
+    },
+    "N02": {
+      "v2": {
+        "action": 4,
+        "reason": 4,
+        "note": "任务具体，但每个知识点 2 个任务、6 个任务超过建议上限"
+      },
+      "v3": {
+        "action": 5,
+        "reason": 5,
+        "note": "定积分与导数各两次、极限一次，理由与掌握度对应"
+      },
+      "v4": {
+        "action": 5,
+        "reason": 5,
+        "note": "4 个任务覆盖 3 个点并给最薄弱点补练习，规模与理由都合适"
+      }
+    },
+    "N04": {
+      "v2": {
+        "action": 2,
+        "reason": 3,
+        "note": "规则降级模板“复习X：梳理要点并做练习题”，看不出具体复习内容；理由只有掌握度"
+      },
+      "v3": {
+        "action": 5,
+        "reason": 5,
+        "note": "翻译/写作各含具体动作（拆句、写提纲），理由说明掌握度与先后"
+      },
+      "v4": {
+        "action": 5,
+        "reason": 5,
+        "note": "先每点一次再补最薄弱两点，任务动作具体、理由清晰"
+      }
+    },
+    "N07": {
+      "v2": {
+        "action": 4,
+        "reason": 4,
+        "note": "8 个低掌握度知识点任务具体，但 16 个任务过密、每天排满"
+      },
+      "v3": {
+        "action": 5,
+        "reason": 5,
+        "note": "11 个任务覆盖 8 个点，薄弱点前置，任务含具体动作与题量"
+      },
+      "v4": {
+        "action": 5,
+        "reason": 5,
+        "note": "11 个任务，只给最薄弱两点补练习，理由与掌握度、日期对应"
+      }
+    },
+    "B05": {
+      "v2": {
+        "action": 3,
+        "reason": 3,
+        "note": "知识点名称本身为占位名，标题多为“梳理基本概念”等泛化表述；理由只有掌握度"
+      },
+      "v3": {
+        "action": 4,
+        "reason": 4,
+        "note": "20 个任务各含动作与题量，但受占位知识点名称限制，内容难更具体"
+      },
+      "v4": {
+        "action": 4,
+        "reason": 4,
+        "note": "规模与缓冲合理，标题动作清楚；知识点为占位名，内容具体性受限"
+      }
+    }
+  },
+  "commits": {
+    "baseline": "f56f31b",
+    "iter1": "49f1b94",
+    "iter2": "6776ea3"
+  }
+}

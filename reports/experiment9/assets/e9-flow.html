@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><style>
+body { font-family: "Songti SC", "PingFang SC", sans-serif; margin: 20px; background: #fff; }
+.wrap { display: flex; align-items: center; gap: 10px; }
+.box { border: 2px solid #37474f; border-radius: 8px; padding: 10px 12px; width: 150px;
+       background: #eceff1; font-size: 13px; line-height: 1.5; }
+.box b { display: block; font-size: 14px; margin-bottom: 4px; }
+.arrow { font-size: 26px; color: #37474f; }
+.note { border: 1px dashed #78909c; background: #f9fbe7; padding: 8px 12px; margin-top: 14px;
+        font-size: 12px; line-height: 1.7; }
+</style></head><body>
+<div class="wrap">
+  <div class="box"><b>测试集</b>23 个用例<br>正常/边界/异常<br>越界/集成可靠性<br>固定 base_date</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>评测脚本</b>exp9_eval<br>独立临时数据库<br>固定基准日期<br>独立日志目录</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>真实接口</b>POST<br>/api/plans/ai-jobs<br>202 任务编号<br>轮询终态</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>生成器</b>Prompt 版本<br>程序校验<br>有限修复<br>规则降级</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>结果落库</b>任务状态<br>结果 JSON<br>错误信息<br>确认保存</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>独立检查</b>G1/G2/G3<br>G5/G6 质量目标<br>G4/G7/G8 接口层</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>记录与汇总</b>逐条 JSONL<br>Trace 日志<br>通过率/耗时<br>三版本对比</div>
+</div>
+<div class="note">一致性控制：每轮评测前清空独立临时数据库、固定 STUDYPILOT_FIXED_TODAY=用例 base_date、
+关闭缓存影响（每次重新调用模型），并按 job_id/run_id 保留任务日志与生成日志；三个版本使用同一测试集、
+同一判断规则和同一模型参数，只有 Prompt / 校验 / 降级逻辑不同。</div>
+</body></html>
