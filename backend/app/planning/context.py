@@ -7,6 +7,7 @@
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from app import clock
 from app.errors import BusinessError
 from app.planning import config
 from app.repository import course_repo, goal_repo, knowledge_repo
@@ -87,7 +88,7 @@ def load_input(
             "INVALID_AVAILABLE_MINUTES",
         )
 
-    base = date.today()
+    base = clock.today()
     if isinstance(today, str):
         base = _parse_date(today, "基准日期")
     elif isinstance(today, date):

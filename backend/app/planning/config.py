@@ -37,4 +37,4 @@ PRICE_OUTPUT_PER_M = float(os.environ.get("PLAN_AI_PRICE_OUTPUT", "8.0"))
 # 评测与日志路径
 EVAL_SET_PATH = BACKEND_DIR / "eval" / "plan_cases.jsonl"
 EVAL_OUTPUT_DIR = PROJECT_DIR / "reports" / "experiment7" / "runs"
-RUN_LOG_PATH = BACKEND_DIR / "logs" / "plan_ai_runs.jsonl"
+RUN_LOG_PATH = Path(os.environ.get("PLAN_AI_RUN_LOG", BACKEND_DIR / "logs" / "plan_ai_runs.jsonl"))
