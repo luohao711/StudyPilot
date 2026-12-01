@@ -385,7 +385,7 @@ if strict:
 
 \subsection*{3.9 版本记录与仓库}
 
-三个版本的代码、评测脚本、测试集、配置样例、评测结果与运行说明都已提交到本地 Git 仓库（表\ref{tab:versions}），报告与截图随后续报告提交一起归档。仓库地址：\url{https://github.com/luohao711/StudyPilot}。本地提交记录与“超前 origin/main 3 个提交”的状态见图\ref{fig:gitlog}—图\ref{fig:local}；本次运行环境的 GitHub 凭据已失效（API 返回 401），推送需要在有可用凭据的环境中执行，命令见代码\ref{code:run}。报告如实区分“已提交本地”和“已推送远程”，不把未完成的推送写成已完成。
+三个版本的代码、评测脚本、测试集、配置样例、评测结果与运行说明都已提交到本地 Git 仓库（表\ref{tab:versions}），报告与截图随后续报告提交一起归档。仓库地址：\url{https://github.com/luohao711/StudyPilot}。本地提交历史见图\ref{fig:gitlog}；本次运行环境的 GitHub 凭据已失效（API 返回 401），推送需要在有可用凭据的环境中执行，命令见代码\ref{code:run}。报告如实区分“已提交本地”和“已推送远程”，不把未完成的推送写成已完成。
 
 \begin{table}[H]
 \centering
@@ -414,12 +414,6 @@ git push origin main
 \centering
 \includegraphics[width=\textwidth]{e9-gitlog.png}
 \caption{实验9的提交记录（评测脚手架、第一轮、第二轮）}\label{fig:gitlog}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{e9-local-commits.png}
-\caption{本地提交状态：main 分支超前 origin/main 3 个提交，推送需可用 GitHub 凭据}\label{fig:local}
 \end{figure}
 
 \section*{4. 实验小结}
