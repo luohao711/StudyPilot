@@ -5,6 +5,7 @@ v2 路径（修订版）在模型返回后用 validator 检查，失败时把问
 一次，仍失败或模型调用失败则改用规则模板降级，保证用户始终能得到可执行计划。
 """
 
+import math
 import time
 from datetime import date
 
@@ -97,13 +98,27 @@ def save_candidate(course_id: int, tasks: list[dict], generator: str) -> dict:
     return {"plan_id": plan_id, "status": "draft", "task_count": len(tasks)}
 
 
-def rule_fallback(inp: PlanningInput) -> tuple[list[dict], str, str]:
-    """规则降级：按掌握度从低到高、每天不超过可用时间和任务数上限排期。"""
+def rule_fallback(inp: PlanningInput, *, strict: bool = False) -> tuple[list[dict], str, str]:
+    """规则降级：按掌握度从低到高、每天不超过时间上限排期。
+
+    strict=True（实验9第二轮 v4）时同时满足质量目标 G5/G6：每个知识点只安排 1 个
+    任务；可行场景下每天总时长不超过可用时间的 80%，并按窗口内平均每天需要安排
+    的任务数压缩单个任务时长，保证“窗口很紧但可覆盖”的用例也不会漏掉知识点。
+    """
     tasks: list[dict] = []
     omitted: list[str] = []
     day_index = 0
     day_minutes = 0
     day_tasks = 0
+    days = inp.window_days
+    if strict and inp.feasible:
+        daily_target = max(config.MIN_TASK_MINUTES, int(inp.available_minutes * 0.8))
+        per_day = max(1, min(config.MAX_TASKS_PER_DAY,
+                             math.ceil(len(inp.points) / max(1, len(days)))))
+        base_minutes = max(config.MIN_TASK_MINUTES, min(30, daily_target // per_day))
+    else:
+        daily_target = inp.available_minutes
+        base_minutes = 0
 
     def next_day() -> None:
         nonlocal day_index, day_minutes, day_tasks
@@ -112,19 +127,23 @@ def rule_fallback(inp: PlanningInput) -> tuple[list[dict], str, str]:
         day_tasks = 0
 
     for point in sorted(inp.points, key=lambda item: (item["mastery"], item["point_id"])):
-        minutes = 25 if point["mastery"] < 60 else 20
-        while day_index < len(inp.window_days):
-            if day_minutes + minutes <= inp.available_minutes and day_tasks < config.MAX_TASKS_PER_DAY:
+        minutes = base_minutes or (25 if point["mastery"] < 60 else 20)
+        while day_index < len(days):
+            if day_minutes + minutes <= daily_target and day_tasks < config.MAX_TASKS_PER_DAY:
                 break
+            if day_minutes == 0 and minutes > daily_target:
+                minutes = max(config.MIN_TASK_MINUTES, daily_target)
+                if day_minutes + minutes <= daily_target:
+                    break
             next_day()
-        if day_index >= len(inp.window_days):
+        if day_index >= len(days):
             omitted.append(point["name"])
             continue
         tasks.append({
             "point": point["name"],
             "point_id": point["point_id"],
             "title": f"复习{point['name']}：梳理要点并做练习题",
-            "date": inp.window_days[day_index].isoformat(),
+            "date": days[day_index].isoformat(),
             "minutes": minutes,
             "reason": f"掌握度 {point['mastery']}%，{'优先安排' if point['mastery'] < 60 else '保持记忆'}",
         })
@@ -181,8 +200,16 @@ def _run_v1(inp: PlanningInput, logger, run_id: str, started: float) -> dict:
     }
 
 
+STRICT_REPAIR_HINT = (
+    "修正提示：任务数超过上限时，先保证每个知识点 1 个任务，删除多余的第二个任务，"
+    "只保留最薄弱知识点的练习；某天超过每日负荷时，减少当天任务时长或把任务移到后面的日期；"
+    "summary 或 reason 超长时压缩到限制字数以内。"
+)
+
+
 def _run_checked(inp: PlanningInput, logger, run_id: str, started: float, version: str) -> dict:
-    """带程序校验与有限修复的生成路径：v2 为实验8基线，v3 为实验9第一轮迭代。"""
+    """带程序校验与有限修复的生成路径：v2 为实验8基线，v3/v4 为实验9的两轮迭代。"""
+    strict = version == "v4"
     messages = prompts.plan_messages(inp, version)
     total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
              "latency_ms": 0, "calls": 0, "model": config.MODEL}
@@ -214,7 +241,7 @@ def _run_checked(inp: PlanningInput, logger, run_id: str, started: float, versio
             break
         _add_usage(total, meta, int(meta.get("latency_ms", 0)))
         tasks = normalize_tasks(out.tasks, inp)
-        issues = validator.validate_plan(inp, tasks, out.summary, out.notes)
+        issues = validator.validate_plan(inp, tasks, out.summary, out.notes, strict=strict)
         attempts.append({
             "attempt": attempt,
             "tasks": len(tasks),
@@ -234,6 +261,7 @@ def _run_checked(inp: PlanningInput, logger, run_id: str, started: float, versio
                 {"role": "user", "content": (
                     "上一次输出没有通过程序校验，请逐条修正下面的问题，保持 JSON 字段不变：\n"
                     + validator.format_issues(issues)
+                    + (("\n" + STRICT_REPAIR_HINT) if strict else "")
                     + "\n请只输出修正后的 JSON。"
                 )},
             ]
@@ -265,8 +293,8 @@ def _run_checked(inp: PlanningInput, logger, run_id: str, started: float, versio
         return result
 
     # 降级：模型调用失败或两次输出都不合格时，返回规则模板计划并说明原因
-    fallback_tasks, summary, notes = rule_fallback(inp)
-    fallback_issues = validator.validate_plan(inp, fallback_tasks, summary, notes)
+    fallback_tasks, summary, notes = rule_fallback(inp, strict=strict)
+    fallback_issues = validator.validate_plan(inp, fallback_tasks, summary, notes, strict=strict)
     logger.event("fallback", reason=fallback_reason, tasks=len(fallback_tasks),
                  check_passed=not fallback_issues, issues=[issue.code for issue in fallback_issues])
     return {
@@ -329,7 +357,7 @@ def generate(
 
     if version == "v1":
         result = _run_v1(inp, logger, run_id, started)
-    elif version in ("v2", "v3"):
+    elif version in ("v2", "v3", "v4"):
         result = _run_checked(inp, logger, run_id, started, version)
     else:
         raise ValueError(f"未知的生成版本：{version}")

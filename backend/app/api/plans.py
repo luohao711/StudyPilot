@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/plans", tags=["plan"])
 
 class GenerateIn(BaseModel):
     course_id: int
-    available_minutes: int | None = Field(None, ge=30, le=600, description="每天可用时间，缺省使用考试目标中的设置")
+    available_minutes: int | None = Field(None, ge=1, le=600, description="每天可用时间，缺省使用考试目标中的设置")
     start_date: str | None = Field(None, description="开始日期，缺省从今天开始")
 
 
@@ -34,7 +34,7 @@ class AdjustIn(BaseModel):
 
 class GenerateAIIn(BaseModel):
     course_id: int
-    available_minutes: int | None = Field(None, ge=30, le=600, description="每天可用时间，缺省使用考试目标中的设置")
+    available_minutes: int | None = Field(None, ge=1, le=600, description="每天可用时间，缺省使用考试目标中的设置")
     start_date: str | None = Field(None, description="开始日期，缺省从今天开始")
     save: bool = Field(False, description="是否同时保存为候选计划（draft）")
 

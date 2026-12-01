@@ -24,8 +24,14 @@ def _window_index(inp: PlanningInput) -> dict[date, int]:
     return {day: index for index, day in enumerate(inp.window_days)}
 
 
-def validate_plan(inp: PlanningInput, tasks: list[dict], summary: str, notes: str) -> list[Issue]:
-    """返回全部问题；空列表表示通过。"""
+def validate_plan(inp: PlanningInput, tasks: list[dict], summary: str, notes: str,
+                  *, strict: bool = False) -> list[Issue]:
+    """返回全部问题；空列表表示通过。
+
+    strict=True 时（实验9第二轮 v4）额外检查实验9的质量目标：任务数量不超过
+    知识点数×1.5、可行场景每天不超过可用时间的80%，并要求 summary/reason 不超长。
+    这些检查与评测脚本 exp9_checks 的 G5/G6 定义一致，但不复用评测代码。
+    """
     issues: list[Issue] = []
     names = [point["name"] for point in inp.points]
     mastery = {point["name"]: point["mastery"] for point in inp.points}
@@ -34,6 +40,8 @@ def validate_plan(inp: PlanningInput, tasks: list[dict], summary: str, notes: st
 
     if not summary.strip():
         issues.append(Issue("SUMMARY_MISSING", "summary 不能为空，请用一句话说明计划思路"))
+    elif strict and len(summary) > 120:
+        issues.append(Issue("SUMMARY_TOO_LONG", f"summary 为 {len(summary)} 字，不能超过 120 字"))
     if not tasks:
         return issues + [Issue("EMPTY_PLAN", "tasks 不能为空")]
 
@@ -54,8 +62,9 @@ def validate_plan(inp: PlanningInput, tasks: list[dict], summary: str, notes: st
             issues.append(Issue("TITLE_MISSING", f"第{order}条任务标题为空"))
         if not task.get("reason", "").strip():
             issues.append(Issue("REASON_MISSING", f"第{order}条缺少安排理由"))
-        elif len(task["reason"]) > 80:
-            issues.append(Issue("REASON_TOO_LONG", f"第{order}条理由超过 80 字"))
+        elif len(task["reason"]) > (60 if strict else 80):
+            limit = 60 if strict else 80
+            issues.append(Issue("REASON_TOO_LONG", f"第{order}条理由超过 {limit} 字"))
         try:
             task_date = date.fromisoformat(task["date"])
         except ValueError:
@@ -86,6 +95,21 @@ def validate_plan(inp: PlanningInput, tasks: list[dict], summary: str, notes: st
         if count > config.MAX_TASKS_PER_DAY:
             issues.append(Issue("TOO_MANY_TASKS_PER_DAY",
                                 f"{day} 安排了 {count} 个任务，每天最多 {config.MAX_TASKS_PER_DAY} 个"))
+
+    if strict:
+        # 实验9质量目标 G5/G6：任务数量适度、每天留缓冲（与评测脚本定义一致）
+        density_limit = max(1, int(len(names) * 1.5))
+        if len(tasks) > density_limit:
+            issues.append(Issue("TASK_DENSITY",
+                                f"任务数 {len(tasks)} 超过上限 {density_limit}（知识点数的1.5倍），"
+                                "请合并同一知识点的任务，每个知识点优先只保留1个任务"))
+        if inp.feasible:
+            buffer = max(config.MIN_TASK_MINUTES, int(inp.available_minutes * 0.8))
+            for day, minutes in daily_minutes.items():
+                if minutes > buffer:
+                    issues.append(Issue("DAILY_BUFFER",
+                                        f"{day} 合计 {minutes} 分钟，超过每日负荷上限 {buffer} 分钟"
+                                        "（可用时间的80%），请减少当天任务或把任务移到其他日期"))
 
     covered = {task["point"] for task in tasks if task["point"] in names}
     weak = [name for name in names if mastery[name] < 60]

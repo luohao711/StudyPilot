@@ -15,7 +15,7 @@ MODEL = os.environ.get("PLAN_AI_MODEL", os.environ.get("DEEPSEEK_MODEL", "deepse
 TEMPERATURE = float(os.environ.get("PLAN_AI_TEMPERATURE", "0.3"))
 MAX_TOKENS = int(os.environ.get("PLAN_AI_MAX_TOKENS", "2000"))
 TIMEOUT = float(os.environ.get("PLAN_AI_TIMEOUT", "45"))
-PROMPT_VERSION = os.environ.get("PLAN_AI_PROMPT_VERSION", "v3")
+PROMPT_VERSION = os.environ.get("PLAN_AI_PROMPT_VERSION", "v4")
 
 # 计划窗口与规模限制：由程序执行，不依赖提示词。
 MAX_PLAN_DAYS = 14

@@ -169,7 +169,10 @@ def test_idempotency_key_reuses_finished_job(client, seeded, monkeypatch):
 
 def test_parameter_validation(client, seeded):
     course_id, _ = seeded
-    assert client.post("/api/plans/ai-jobs", json={"course_id": course_id, "available_minutes": 5}).status_code == 422
+    # 实验9第二轮：时间范围改由业务层校验，返回具体提示 INVALID_AVAILABLE_MINUTES
+    too_short = client.post("/api/plans/ai-jobs", json={"course_id": course_id, "available_minutes": 5})
+    assert too_short.status_code == 400
+    assert too_short.json()["code"] == "INVALID_AVAILABLE_MINUTES"
     assert client.post("/api/plans/ai-jobs", json={"course_id": course_id, "start_date": "2026/11/25"}).status_code == 422
 
 

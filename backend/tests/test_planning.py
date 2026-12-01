@@ -288,6 +288,51 @@ def test_v3_success_uses_prompt_v3(seeded, monkeypatch):
     assert result["meta"]["repair_attempts"] == 0
 
 
+def test_validator_strict_checks_density_and_buffer(seeded):
+    inp = load_input(seeded)
+    # 4 个知识点排 8 个任务（超过 1.5 倍上限），且把 4 天都排到 100 分钟（超过 80% 缓冲）
+    tasks = []
+    for index in range(8):
+        point = ["软件测试", "数据库设计", "软件架构", "需求分析"][index % 4]
+        tasks.append(_task(point, _future(index // 2 + 1), 50, f"第{index + 1}个练习任务"))
+    codes = {issue.code for issue in validator.validate_plan(inp, tasks, "计划", "", strict=True)}
+    assert "TASK_DENSITY" in codes
+    assert "DAILY_BUFFER" in codes
+    # 非严格模式（实验8基线）不检查这两项，保持基线行为不变
+    baseline_codes = {issue.code for issue in validator.validate_plan(inp, tasks, "计划", "")}
+    assert "TASK_DENSITY" not in baseline_codes
+    assert "DAILY_BUFFER" not in baseline_codes
+
+
+def test_v4_falls_back_to_strict_rule_plan(seeded, monkeypatch):
+    dense = {"summary": "计划", "tasks": [_task("软件测试", _future(1), 60, f"练习{i}") for i in range(8)]}
+    monkeypatch.setattr(llm_client, "chat_json", _sequence_chat_json([dense, dense]))
+    result = generator.generate(seeded, version="v4")
+    assert result["status"] == "fallback"
+    assert result["generator"] == "llm_v4_fallback"
+    assert result["checks"]["passed"] is True
+    assert len(result["tasks"]) <= 6
+    daily: dict[str, int] = {}
+    for task in result["tasks"]:
+        daily[task["date"]] = daily.get(task["date"], 0) + task["minutes"]
+    assert all(minutes <= 96 for minutes in daily.values())
+
+
+def test_v4_fallback_respects_tight_single_day_window(client, monkeypatch):
+    course_id = client.post("/api/courses", json={"name": "紧窗口课程", "term": "2026秋"}).json()["course_id"]
+    client.post(f"/api/courses/{course_id}/goal",
+                json={"exam_date": _future(1), "target_score": 70, "available_minutes": 60})
+    for name, mastery in (("词法分析", 45), ("语法分析", 55), ("语义分析", 35)):
+        client.post(f"/api/courses/{course_id}/points", json={"name": name, "mastery": mastery})
+    invalid = {"summary": "计划", "tasks": [_task("综合复习", _future(0), 30, "全知识点模拟")]}
+    monkeypatch.setattr(llm_client, "chat_json", _sequence_chat_json([invalid, invalid]))
+    result = generator.generate(course_id, version="v4")
+    assert result["status"] == "fallback"
+    assert result["checks"]["passed"] is True
+    assert {task["point"] for task in result["tasks"]} == {"词法分析", "语法分析", "语义分析"}
+    assert sum(task["minutes"] for task in result["tasks"]) <= 48
+
+
 def test_generate_ai_api(client, seeded, monkeypatch):
     monkeypatch.setattr(llm_client, "chat_json", _sequence_chat_json([
         {"summary": "先薄弱后巩固", "tasks": _valid_tasks()},
@@ -295,9 +340,9 @@ def test_generate_ai_api(client, seeded, monkeypatch):
     resp = client.post("/api/plans/generate-ai", json={"course_id": seeded})
     assert resp.status_code == 200
     body = resp.json()
-    # 实验9第一轮把默认版本切到 v3（Prompt v3）
-    assert body["generator"] == "llm_v3"
-    assert body["prompt_version"] == "v3"
+    # 实验9第二轮把默认版本切到 v4（Prompt v4 + 严格程序校验）
+    assert body["generator"] == "llm_v4"
+    assert body["prompt_version"] == "v4"
     assert body["checks"]["passed"] is True
     assert len(body["tasks"]) == 4
 
