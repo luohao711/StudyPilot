@@ -568,6 +568,35 @@ class AgentHarness:
                     self._emit("tool_retry", step=step, tool=spec.name,
                                attempt=attempts, code=exc.code, message=exc.message)
                     continue
+                if spec.mutating and exc.code == "TOOL_TIMEOUT" and spec.name == "create_review_task":
+                    from app import security
+                    from app.agent.tools import verify_review_task_written
+
+                    check = verify_review_task_written(
+                        args_dict.get("course", ""),
+                        args_dict.get("point", ""),
+                        args_dict.get("date"),
+                    )
+                    self.logger.event("write_timeout_verify", step=step, tool=spec.name, check=check)
+                    security.audit("agent_write_timeout_verify", run_id=self.run_id, tool=spec.name,
+                                   args=args_dict, check=check)
+                    if check.get("exists"):
+                        task_id = check.get("task_id")
+                        if task_id is not None and task_id not in self.created_task_ids:
+                            self.created_task_ids.append(task_id)
+                        exc = ToolFailure(
+                            f"写操作响应超时，但核实数据库发现任务 #{task_id} 已成功写入，禁止重试",
+                            code="WRITE_TIMEOUT_ALREADY_COMMITTED",
+                            retriable=False,
+                            hint="任务已存在，直接按已创建继续，严禁重复调用写工具",
+                        )
+                    else:
+                        exc = ToolFailure(
+                            "写操作超时，已核实数据库确认未写入；为避免重复副作用不自动重试，需人工决定",
+                            code="WRITE_TIMEOUT_NOT_COMMITTED",
+                            retriable=False,
+                            hint="未自动重试，请在最终回答中说明写操作超时且未写入",
+                        )
                 self.tool_calls += 1
                 self.logger.event("tool_result", step=step, tool=spec.name, ok=False,
                                   attempt=attempts, code=exc.code, message=exc.message,

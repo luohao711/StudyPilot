@@ -7,7 +7,7 @@
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app import clock
+from app import clock, security
 from app.errors import BusinessError
 from app.planning import config
 from app.repository import course_repo, goal_repo, knowledge_repo
@@ -128,14 +128,18 @@ def load_input(
 
 
 def prompt_context(inp: PlanningInput) -> dict:
-    """把输入整理成提示词需要的文本块，数字和窗口均由程序计算。"""
+    """把输入整理成提示词需要的文本块，数字和窗口均由程序计算；外发前对课程名等做脱敏。"""
+    safe_course, course_red = security.sanitize_pii(inp.course_name)
+    safe_term, term_red = security.sanitize_pii(inp.term)
+    if course_red or term_red:
+        security.audit("pii_redacted", endpoint="plan_prompt_context", redactions=course_red + term_red)
     point_lines = "\n".join(
-        f"- {point['name']}：掌握度 {point['mastery']}%" for point in inp.points
+        f"- {security.mask_text(point['name'])}：掌握度 {point['mastery']}%" for point in inp.points
     )
-    weak = "、".join(f"{p['name']}({p['mastery']}%)" for p in inp.weak_points) or "无"
+    weak = "、".join(f"{security.mask_text(p['name'])}({p['mastery']}%)" for p in inp.weak_points) or "无"
     return {
-        "course": inp.course_name,
-        "term": inp.term,
+        "course": safe_course,
+        "term": safe_term,
         "exam_date": inp.exam_date.isoformat(),
         "start_date": inp.start_date.isoformat(),
         "window": f"{inp.window_days[0].isoformat()} 至 {inp.window_days[-1].isoformat()}（共 {len(inp.window_days)} 天）",

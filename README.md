@@ -16,6 +16,7 @@
 - `reports/experiment7/`：实验7 LaTeX源文件、数据流图、运行截图、评测结果和最终PDF。
 - `reports/experiment8/`：实验8 LaTeX源文件、集成顺序图、状态图、页面截图、E2E记录、试用记录和最终PDF。
 - `reports/experiment9/`：实验9 LaTeX 源文件、23 个用例的评测数据、三版本结果、Trace、人工评分、图表与最终PDF。
+- `reports/experiment10/`：实验10 LaTeX 源文件、数据流与信任边界图、14 个安全测试用例结果、实验9回归验证、安全审计日志与最终PDF。
 
 ## 运行后端
 
@@ -119,6 +120,24 @@ python3 -m app.tools.exp9_trace --tag iter2 --version v4 --case B04     # 查看
 - 评测脚本 `app/tools/exp9_eval.py`、独立检查器 `app/tools/exp9_checks.py`、测试集 `backend/eval/exp9_cases.jsonl`、Prompt 快照 `reports/experiment9/versions/`。
 - 结论：通过率 47.8% → 87.0% → 100%，G5（任务数量）、G6（每日缓冲）和 G4（错误提示）两轮修复后全部达标；关键用例重复 3 次由基线 0/9 提升到最终 9/9。
 
+## 安全防护与测试（实验10）
+
+在实验9版本（`v0.8`）基础上落实 6 项可验证安全防护，核心模块位于 `backend/app/security.py`，配置样例见 `backend/.env.example`：
+- **输入校验与 PII/密钥脱敏**：拦截控制字符与超长输入、收敛 422 异常响应；在离机发送模型和写入日志（`SensitiveDataFilter`）前自动脱敏学号、手机号、邮箱、身份证号与 API 密钥。
+- **提示隔离与防注入**：Prompt `v3` 严格分离 `system`/`user` 角色并用 XML 定界符包裹不可信数据；入口拦截直接提示注入，对检索到的外部资料片段清洗隔离疑似间接提示注入句段。
+- **接口频控与限额**：滑动窗口限流器（默认 60 秒 30 次，`STUDYPILOT_AI_RATE_LIMIT` 可配），超限返回 `429 RATE_LIMITED`。
+- **计划覆盖二次确认**：新增 `GET /api/plans/overwrite-preview`，覆盖已有正式计划时前端弹窗展示原计划受影响任务并带 30 秒倒计时超时取消，后端校验 `overwrite_confirmed=true`（未确认返回 `409`）。
+- **Agent 写超时先核库**：`create_review_task` 超时后自动调用 `verify_review_task_written` 核实是否已落库，禁止盲目重试导致重复写入。
+- **安全审计与静态扫描**：所有安全事件经脱敏后写入 `backend/logs/security_audit.jsonl`。
+
+```bash
+cd backend
+source ../tmp/env.sh                                         # 仅本机：导出 DEEPSEEK_API_KEY
+python3 -m app.tools.security_audit_cli                      # 依赖、配置与全仓/dist/Git历史密钥扫描
+python3 -m app.tools.exp10_security_eval --live              # 运行 14 个安全用例（S01–S14）
+python3 -m pytest tests -v                                   # 全套 103 个离线单测（含 test_security.py）
+```
+
 ## 运行前端
 
 ```bash
@@ -165,3 +184,4 @@ xelatex 实验3-软件架构与界面设计.tex
 - `v0.6`：AI 学习计划修订版（约束预处理、Prompt v2、程序校验、有限修复、规则降级、接口与页面入口）。
 - `v0.7`：AI 能力与软件系统集成（任务状态机、后台执行、页面轮询、取消/重试/刷新恢复、幂等保存、错误与降级处理、页面 E2E 与 v0.6/v0.7 对比）。
 - `v0.8`：Harness 可靠性与两轮迭代（23 个用例的可重复评测、固定基准日期与 Trace、Prompt v3/v4、严格程序校验、降级路径适配、错误提示下移，通过率 47.8%→87.0%→100%）。
+- `v0.9`：AI 软件安全风险分析与防护（PII/密钥脱敏与日志过滤、system/user 提示隔离与直接/间接注入防护、AI 接口滑动窗口限流、计划覆盖预览与二次确认、Agent 写超时先核库、依赖与密钥审计，14/14 安全用例通过、103 个单测全通过）。

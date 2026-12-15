@@ -25,6 +25,7 @@ class CreateJobIn(BaseModel):
 
 class ConfirmJobIn(BaseModel):
     tasks: list[TaskIn] | None = Field(None, description="用户在页面上编辑后的任务；缺省使用 AI 原始结果")
+    overwrite_confirmed: bool = Field(False, description="覆盖已有正式计划时必须显式确认为 true")
 
 
 @router.post("", status_code=202)
@@ -61,4 +62,4 @@ def retry_job(job_id: str):
 @router.post("/{job_id}/confirm")
 def confirm_job(job_id: str, payload: ConfirmJobIn):
     tasks = [task.model_dump() for task in payload.tasks] if payload.tasks is not None else None
-    return job_service.confirm_job(job_id, tasks)
+    return job_service.confirm_job(job_id, tasks, overwrite_confirmed=payload.overwrite_confirmed)

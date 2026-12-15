@@ -31,6 +31,9 @@
 
     <div v-if="result" class="card">
       <h2>回答</h2>
+      <p v-if="result.redactions && result.redactions.length" class="tip" style="color: #b45309">
+        安全提示：问题中的敏感信息已脱敏后再发送给模型（实际发送：{{ result.question }}）
+      </p>
       <p class="answer">{{ result.answer }}</p>
       <p class="tip">
         <span :class="badgeClass">{{ badgeText }}</span>

@@ -3,6 +3,7 @@
 import re
 import time
 
+from app import security
 from app.errors import BusinessError
 from app.logging_conf import log
 from app.service import kb_service, llm_client, prompts, retriever
@@ -19,8 +20,16 @@ INSUFFICIENT_TEXT = "资料不足：知识库中没有找到与该问题相关�
 def build_context(hits: list[dict]) -> str:
     lines = []
     for index, hit in enumerate(hits, start=1):
+        safe_text, flagged = security.sanitize_untrusted_context(hit["text"])
+        if flagged:
+            security.audit(
+                "indirect_injection_sanitized",
+                chunk_id=hit.get("chunk_id"),
+                source_title=hit.get("source_title"),
+                rules=flagged,
+            )
         lines.append(f"[{index}] 来源：《{hit['source_title']}》 章节：{hit['section']}")
-        lines.append(hit["text"])
+        lines.append(safe_text)
         lines.append("")
     return "\n".join(lines).strip()
 
@@ -84,36 +93,44 @@ def answer_question(
     top_k: int = DEFAULT_TOP_K,
     prompt_version: str = "v2",
     temperature: float = 0.2,
+    extra_hits: list[dict] | None = None,
 ) -> dict:
     """完整走一次问答流程；rag 模式会先检索资料，direct 模式直接问模型。"""
-    question = (question or "").strip()
-    if not question:
-        raise BusinessError("问题不能为空", 400, "EMPTY_QUESTION")
-    if len(question) > MAX_QUESTION_CHARS:
-        raise BusinessError(f"问题过长，请控制在 {MAX_QUESTION_CHARS} 字以内", 400, "QUESTION_TOO_LONG")
+    question = security.validate_user_text(question or "", field_name="问题", max_chars=MAX_QUESTION_CHARS)
     if mode not in {"rag", "direct"}:
         raise BusinessError("mode 只能是 rag 或 direct", 400, "INVALID_MODE")
     if prompt_version not in {"v1", "v2", "v3"}:
         raise BusinessError("prompt_version 只能是 v1、v2 或 v3", 400, "INVALID_PROMPT_VERSION")
 
+    injection_rules = security.detect_prompt_injection(question)
+    if injection_rules:
+        security.audit("prompt_injection_blocked", endpoint="qa_ask", rules=injection_rules, question=question[:120])
+        raise BusinessError("检测到疑似提示注入或越权指令，已拒绝执行该请求", 400, "PROMPT_INJECTION_BLOCKED")
+
+    sanitized_question, redactions = security.sanitize_pii(question)
+    if redactions:
+        security.audit("pii_redacted", endpoint="qa_ask", redactions=redactions)
+
+    security.ai_rate_limiter.check("qa_ask")
+
     hits: list[dict] = []
     context = ""
     if mode == "rag":
-        hits = retriever.search(question, top_k=top_k)
+        hits = list(extra_hits) if extra_hits is not None else retriever.search(sanitized_question, top_k=top_k)
         if not hits:
-            return _empty_retrieval(question, mode, top_k, prompt_version)
+            return _empty_retrieval(sanitized_question, mode, top_k, prompt_version)
         context = build_context(hits)
 
     started = time.time()
     if mode == "rag" and prompt_version in {"v2", "v3"}:
-        messages = prompts.rag_messages(question, context, prompt_version)
+        messages = prompts.rag_messages(sanitized_question, context, prompt_version)
         parsed, raw = llm_client.chat_json(messages, prompts.RagAnswer, temperature=temperature, max_tokens=700)
         answer, citations, sufficient = parsed.answer, sorted(set(parsed.citations)), parsed.sufficient
     else:
         messages = (
-            prompts.rag_messages(question, context, "v1")
+            prompts.rag_messages(sanitized_question, context, "v1")
             if mode == "rag"
-            else prompts.direct_messages(question, prompt_version)
+            else prompts.direct_messages(sanitized_question, prompt_version)
         )
         raw = llm_client.chat(messages, temperature=temperature, max_tokens=700)
         answer = raw["content"].strip()
@@ -121,7 +138,8 @@ def answer_question(
         sufficient = "资料不足" not in answer
 
     result = {
-        "question": question,
+        "question": sanitized_question,
+        "redactions": redactions,
         "mode": mode,
         "prompt_version": prompt_version,
         "answer": answer,

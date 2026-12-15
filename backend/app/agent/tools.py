@@ -308,6 +308,33 @@ def create_review_task(args: CreateReviewTaskArgs) -> dict:
     }
 
 
+def verify_review_task_written(course_name: str, point_name: str, target_date: str | None = None) -> dict:
+    """写操作超时后的只读核实：检查目标复习任务是否已实际落库，避免盲目重试导致重复写入。"""
+    today = datetime.date.today()
+    target = datetime.date.fromisoformat(target_date) if target_date else today + datetime.timedelta(days=1)
+    title = f"复习：{point_name}"
+    try:
+        with get_conn() as conn:
+            course = _course_row(conn, course_name)
+            row = conn.execute(
+                "SELECT task_id, title, task_date, minutes, status FROM daily_tasks "
+                "WHERE course_id = ? AND title = ? AND task_date = ? ORDER BY task_id DESC LIMIT 1",
+                (course["course_id"], title, target.isoformat()),
+            ).fetchone()
+    except (BusinessError, ToolFailure) as exc:
+        return {"verified": False, "exists": False, "error": str(exc)}
+    if row:
+        return {
+            "verified": True,
+            "exists": True,
+            "task_id": row["task_id"],
+            "title": row["title"],
+            "date": row["task_date"],
+            "minutes": row["minutes"],
+        }
+    return {"verified": True, "exists": False, "title": title, "date": target.isoformat()}
+
+
 TOOL_SPECS: list[ToolSpec] = [
     ToolSpec(
         name="list_courses",

@@ -13,6 +13,9 @@ def setup_logging() -> logging.Logger:
     if logger.handlers:
         return logger
     logger.setLevel(logging.INFO)
+    from app.security import SensitiveDataFilter
+
+    logger.addFilter(SensitiveDataFilter())
     fmt = logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s", "%Y-%m-%d %H:%M:%S")
 
     file_handler = logging.FileHandler(LOG_FILE, encoding="utf-8")

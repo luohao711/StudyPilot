@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
     log.info("StudyPilot 后端停止")
 
 
-app = FastAPI(title="StudyPilot API", version="0.8.0", lifespan=lifespan)
+app = FastAPI(title="StudyPilot API", version="0.9.0", lifespan=lifespan)
 app.include_router(courses.router)
 app.include_router(goals.router)
 app.include_router(knowledge.router)
@@ -48,10 +48,15 @@ async def business_error_handler(request: Request, exc: BusinessError):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError):
-    log.warning("参数校验失败 %s %s -> %s", request.method, request.url.path, exc.errors()[:1])
+    first = exc.errors()[:1]
+    safe_fields = [
+        {"loc": list(item.get("loc", ())), "msg": item.get("msg", ""), "type": item.get("type", "")}
+        for item in first
+    ]
+    log.warning("参数校验失败 %s %s -> %s", request.method, request.url.path, safe_fields)
     return JSONResponse(
         status_code=422,
-        content={"code": "INVALID_PARAMETER", "message": "请求参数不完整或格式错误", "detail": str(exc.errors()[:1])},
+        content={"code": "INVALID_PARAMETER", "message": "请求参数不完整或格式错误", "fields": safe_fields},
     )
 
 

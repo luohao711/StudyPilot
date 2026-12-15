@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from app.service import kb_service, llm_client, qa_service
@@ -38,7 +38,11 @@ def kb_info():
 
 
 @router.get("/kb/chunks")
-def kb_chunks(source_id: str | None = None, limit: int = 5, offset: int = 0):
+def kb_chunks(
+    source_id: str | None = None,
+    limit: int = Query(5, ge=1, le=50),
+    offset: int = Query(0, ge=0),
+):
     return {"items": qa_service.list_chunks(source_id, limit, offset), "total": len(kb_service.load_chunks())}
 
 

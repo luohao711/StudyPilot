@@ -121,6 +121,28 @@
         </tbody>
       </table>
 
+      <div v-if="overwriteDialog" class="confirm-box" style="margin-top: 12px; padding: 12px; border: 1px solid #d97706; background: #fffbeb; border-radius: 6px">
+        <p style="margin: 0 0 6px">
+          <b>写操作二次确认：覆盖已有正式学习计划</b>
+          <span class="tip" style="margin-left: 8px">（{{ overwriteCountdown }} 秒内未确认将自动取消并保留原计划）</span>
+        </p>
+        <p class="tip" style="margin: 4px 0">
+          操作对象：课程「{{ overwriteDialog.course_name }}」的正式计划 #{{ overwriteDialog.existing_plan_id }}
+        </p>
+        <p class="tip" style="margin: 4px 0">
+          操作影响：将替换当前 {{ overwriteDialog.existing_task_count }} 个任务（其中已完成 {{ overwriteDialog.completed_task_count }} 个），并写入新的 {{ tasks.length }} 个任务。
+        </p>
+        <ul v-if="overwriteDialog.preview_tasks && overwriteDialog.preview_tasks.length" class="tip" style="margin: 6px 0 8px 18px; padding: 0">
+          <li v-for="pt in overwriteDialog.preview_tasks" :key="pt.task_id">
+            将被替换：{{ pt.date }} · {{ pt.title }}（{{ pt.minutes }} 分钟，{{ pt.status === 'done' ? '已完成' : '待办' }}）
+          </li>
+        </ul>
+        <div class="actions">
+          <button :disabled="confirming" @click="executeConfirm(true)">确认覆盖原计划</button>
+          <button class="ghost" :disabled="confirming" @click="cancelOverwrite('已取消覆盖，原正式计划已保留')">取消（保留原计划）</button>
+        </div>
+      </div>
+
       <div class="field" style="margin-top: 12px">
         <label></label>
         <button :disabled="tasks.length === 0 || confirming || (job && job.confirmed_plan_id)" @click="confirm">
@@ -168,6 +190,7 @@ import {
   listCourses,
   listPlanJobs,
   listPoints,
+  overwritePreview,
   retryPlanJob
 } from '../api'
 
@@ -189,8 +212,11 @@ const pointForm = reactive({ name: '', mastery: 0 })
 const job = ref(null)
 const jobs = ref([])
 const elapsed = ref(0)
+const overwriteDialog = ref(null)
+const overwriteCountdown = ref(0)
 let pollTimer = null
 let tickTimer = null
+let overwriteTimer = null
 
 const jobActive = computed(() => job.value && ['queued', 'running'].includes(job.value.status))
 const aiResult = computed(() => (job.value && job.value.status === 'succeeded' ? job.value.result : null))
@@ -220,6 +246,7 @@ function badgeClass(item) {
 function clearTimers() {
   if (pollTimer) clearTimeout(pollTimer)
   if (tickTimer) clearInterval(tickTimer)
+  clearOverwriteTimer()
   pollTimer = null
   tickTimer = null
 }
@@ -485,15 +512,57 @@ function addManualTask() {
   notice.value = '已切换为手工排期'
 }
 
+function clearOverwriteTimer() {
+  if (overwriteTimer) clearInterval(overwriteTimer)
+  overwriteTimer = null
+}
+
+function cancelOverwrite(reason = '已取消覆盖，原正式计划已保留') {
+  clearOverwriteTimer()
+  overwriteDialog.value = null
+  overwriteCountdown.value = 0
+  ok.value = true
+  message.value = reason
+}
+
 async function confirm() {
+  message.value = ''
+  clearOverwriteTimer()
+  try {
+    const preview = await overwritePreview(courseId.value)
+    if (preview && preview.has_existing) {
+      overwriteDialog.value = preview
+      overwriteCountdown.value = 30
+      overwriteTimer = setInterval(() => {
+        overwriteCountdown.value -= 1
+        if (overwriteCountdown.value <= 0) {
+          cancelOverwrite('确认超时（30秒），已自动取消并保留原正式计划')
+        }
+      }, 1000)
+      return
+    }
+  } catch (e) {
+    // 预览失败时仍交由后端兜底校验
+  }
+  await executeConfirm(false)
+}
+
+async function executeConfirm(overwriteConfirmed) {
+  clearOverwriteTimer()
+  overwriteDialog.value = null
+  overwriteCountdown.value = 0
   confirming.value = true
   message.value = ''
   try {
     let data
     if (job.value && job.value.status === 'succeeded' && source.value === 'ai') {
-      data = await confirmPlanJob(job.value.job_id, tasks.value)
+      data = await confirmPlanJob(job.value.job_id, tasks.value, overwriteConfirmed)
     } else {
-      data = await confirmPlan({ course_id: courseId.value, tasks: tasks.value })
+      data = await confirmPlan({
+        course_id: courseId.value,
+        tasks: tasks.value,
+        overwrite_confirmed: overwriteConfirmed
+      })
     }
     ok.value = true
     message.value = data.duplicate

@@ -32,6 +32,7 @@ export const updateMastery = (courseId, pointId, mastery) =>
 export const generatePlan = (payload) => post('/plans/generate', payload)
 export const generatePlanAI = (payload) => post('/plans/generate-ai', payload)
 export const confirmPlan = (payload) => post('/plans/confirm', payload)
+export const overwritePreview = (courseId) => request(`/plans/overwrite-preview?course_id=${courseId}`)
 export const currentPlan = (courseId) => request(`/plans/current?course_id=${courseId}`)
 export const adjustPlan = (courseId) => post('/plans/adjust', { course_id: courseId })
 
@@ -42,8 +43,11 @@ export const listPlanJobs = (courseId, limit = 5) =>
 export const getPlanJob = (jobId) => request(`/plans/ai-jobs/${jobId}`)
 export const cancelPlanJob = (jobId) => post(`/plans/ai-jobs/${jobId}/cancel`, {})
 export const retryPlanJob = (jobId) => post(`/plans/ai-jobs/${jobId}/retry`, {})
-export const confirmPlanJob = (jobId, tasks) =>
-  post(`/plans/ai-jobs/${jobId}/confirm`, tasks ? { tasks } : {})
+export const confirmPlanJob = (jobId, tasks, overwriteConfirmed = false) =>
+  post(`/plans/ai-jobs/${jobId}/confirm`, {
+    ...(tasks ? { tasks } : {}),
+    overwrite_confirmed: overwriteConfirmed
+  })
 
 export const listTasks = (courseId, status = '') =>
   request(`/tasks?course_id=${courseId}${status ? `&status=${status}` : ''}`)

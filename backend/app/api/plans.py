@@ -26,6 +26,7 @@ class TaskIn(BaseModel):
 class ConfirmIn(BaseModel):
     course_id: int
     tasks: list[TaskIn]
+    overwrite_confirmed: bool = Field(False, description="覆盖已有正式计划时必须显式确认为 true")
 
 
 class AdjustIn(BaseModel):
@@ -56,9 +57,19 @@ def generate_ai(payload: GenerateAIIn):
     )
 
 
+@router.get("/overwrite-preview")
+def overwrite_preview(course_id: int):
+    """确认保存前查询课程是否已有正式计划及受影响任务，用于界面二次确认展示。"""
+    return plan_service.overwrite_preview(course_id)
+
+
 @router.post("/confirm")
 def confirm(payload: ConfirmIn):
-    return plan_service.confirm_plan(payload.course_id, [t.model_dump() for t in payload.tasks])
+    return plan_service.confirm_plan(
+        payload.course_id,
+        [t.model_dump() for t in payload.tasks],
+        overwrite_confirmed=payload.overwrite_confirmed,
+    )
 
 
 @router.get("/current")

@@ -6,6 +6,7 @@
 
 from datetime import date, timedelta
 
+from app import security
 from app.errors import BusinessError
 from app.logging_conf import log
 from app.repository import course_repo, goal_repo, knowledge_repo, plan_repo
@@ -107,7 +108,42 @@ def generate_plan(course_id: int, available_minutes: int | None = None, start_da
     }
 
 
-def confirm_plan(course_id: int, tasks: list[dict], generator: str = "rule_template") -> dict:
+def overwrite_preview(course_id: int) -> dict:
+    """检查该课程是否已有正式计划，返回将被覆盖的对象与任务预览，供前端二次确认使用。"""
+    course = course_repo.get_course(course_id)
+    if not course:
+        raise BusinessError("课程不存在，请先创建课程", 404, "COURSE_NOT_FOUND")
+    existing_plan = plan_repo.latest_plan(course_id)
+    existing_tasks = plan_repo.list_tasks(course_id)
+    has_existing = bool(existing_plan and existing_tasks)
+    completed = sum(1 for t in existing_tasks if t.get("status") == "done")
+    return {
+        "course_id": course_id,
+        "course_name": course["name"],
+        "has_existing": has_existing,
+        "existing_plan_id": existing_plan["plan_id"] if has_existing else None,
+        "existing_task_count": len(existing_tasks),
+        "completed_task_count": completed,
+        "preview_tasks": [
+            {
+                "task_id": t["task_id"],
+                "date": t["task_date"],
+                "title": t["title"],
+                "minutes": t["minutes"],
+                "status": t["status"],
+            }
+            for t in existing_tasks[:5]
+        ],
+    }
+
+
+def confirm_plan(
+    course_id: int,
+    tasks: list[dict],
+    generator: str = "rule_template",
+    *,
+    overwrite_confirmed: bool = False,
+) -> dict:
     if not course_repo.get_course(course_id):
         raise BusinessError("课程不存在，请先创建课程", 404, "COURSE_NOT_FOUND")
     if not tasks:
@@ -119,11 +155,36 @@ def confirm_plan(course_id: int, tasks: list[dict], generator: str = "rule_templ
             if task["date"] >= goal["exam_date"]:
                 raise BusinessError(f"任务“{task['title']}”的日期晚于考试日期，请先修改", 400, "TASK_DATE_AFTER_EXAM")
 
+    preview = overwrite_preview(course_id)
+    if preview["has_existing"] and not overwrite_confirmed:
+        security.audit(
+            "plan_overwrite_blocked",
+            course_id=course_id,
+            existing_plan_id=preview["existing_plan_id"],
+            existing_task_count=preview["existing_task_count"],
+            new_task_count=len(tasks),
+        )
+        raise BusinessError(
+            f"该课程已有正式学习计划 #{preview['existing_plan_id']}（共 {preview['existing_task_count']} 个任务），"
+            "覆盖前需在界面确认影响并显式提交 overwrite_confirmed=true",
+            409,
+            "OVERWRITE_CONFIRM_REQUIRED",
+        )
+
     plan_id = plan_repo.create_plan(course_id, generator)
     count = plan_repo.replace_tasks(course_id, plan_id, tasks)
     plan_repo.confirm_plan(plan_id)
+    if preview["has_existing"]:
+        security.audit(
+            "plan_overwrite_confirmed",
+            course_id=course_id,
+            old_plan_id=preview["existing_plan_id"],
+            old_task_count=preview["existing_task_count"],
+            new_plan_id=plan_id,
+            new_task_count=count,
+        )
     log.info("确认学习计划：课程 %s，plan_id=%s，共 %d 个任务", course_id, plan_id, count)
-    return {"plan_id": plan_id, "status": "confirmed", "task_count": count}
+    return {"plan_id": plan_id, "status": "confirmed", "task_count": count, "overwrote": preview["has_existing"]}
 
 
 def current_plan(course_id: int) -> dict:

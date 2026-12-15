@@ -10,6 +10,7 @@ import secrets
 import threading
 import time
 
+from app import security
 from app.errors import BusinessError
 from app.integration import config as job_config, joblog, runner
 from app.logging_conf import log
@@ -111,6 +112,8 @@ def _create_locked(course_id: int, start_date: str | None, available_minutes: in
     if active:
         joblog.event(active["job_id"], "duplicate_request", via="course_active")
         return serialize(active, deduplicated=True)
+
+    security.ai_rate_limiter.check("plan_ai_job")
 
     job_id = new_job_id()
     payload = _request_payload(course_id, start_date, available_minutes, simulate)
@@ -219,7 +222,7 @@ def _validate_tasks(tasks) -> list[dict]:
     return cleaned
 
 
-def confirm_job(job_id: str, tasks=None) -> dict:
+def confirm_job(job_id: str, tasks=None, *, overwrite_confirmed: bool = False) -> dict:
     """把任务结果（或用户编辑后的任务）保存为正式计划；重复确认不重复写入。"""
     job = _get_or_404(job_id)
     if job.get("confirmed_plan_id"):
@@ -242,10 +245,16 @@ def confirm_job(job_id: str, tasks=None) -> dict:
                     "task_count": plan_repo.count_plan_tasks(job["confirmed_plan_id"]),
                     "duplicate": True, "job_id": job_id,
                     "plan": plan_repo.get_plan(job["confirmed_plan_id"])}
-        plan = plan_service.confirm_plan(job["course_id"], tasks, generator=result.get("generator", "ai_plan"))
+        plan = plan_service.confirm_plan(
+            job["course_id"],
+            tasks,
+            generator=result.get("generator", "ai_plan"),
+            overwrite_confirmed=overwrite_confirmed,
+        )
         if not job_repo.set_confirmed_plan(job_id, plan["plan_id"]):
             raise BusinessError("任务已被保存，请刷新查看最新计划", 409, "JOB_ALREADY_CONFIRMED")
-        joblog.event(job_id, "job_confirmed", plan_id=plan["plan_id"], tasks=len(tasks))
+        joblog.event(job_id, "job_confirmed", plan_id=plan["plan_id"], tasks=len(tasks),
+                     overwrote=plan.get("overwrote", False))
         return {**plan, "duplicate": False, "job_id": job_id,
                 "plan": plan_repo.get_plan(plan["plan_id"])}
 
