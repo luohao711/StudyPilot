@@ -4,6 +4,8 @@
 missfont.log
 tmp/
 build/
+final_submission/
+*.toc
 assets/experiment3/design_assets.pdf
 
 # 运行环境

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>StudyPilot v1.0 总体架构图</title>
+<style>
+  html, body { margin: 0; background: #fff; font-family: "PingFang SC", "Heiti SC", sans-serif; }
+  .wrap { width: 1080px; padding: 20px 24px 18px; box-sizing: border-box; }
+  h1 { font-size: 24px; margin: 0 0 4px; color: #16243d; font-weight: 700; }
+  .sub { color: #526378; font-size: 14.5px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>StudyPilot v1.0 总体系统架构与 AI 协作分层</h1>
+  <div class="sub">四层清晰解耦：普通程序负责确定性数据读写、校验与安全护栏；云端模型仅做规划推理与资料问答，输出经校验与人工确认后落库</div>
+  <svg width="1032" height="620" viewBox="0 0 1032 620" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L7,3 z" fill="#2b5d99"/>
+      </marker>
+      <marker id="arr-o" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L7,3 z" fill="#c06c18"/>
+      </marker>
+    </defs>
+    <style>
+      .layer { rx: 12; stroke-width: 2; }
+      .l1 { fill: #f0f6ff; stroke: #2b5d99; }
+      .l2 { fill: #fdf3f2; stroke: #b83b32; }
+      .l3 { fill: #eef8f2; stroke: #2c7a52; }
+      .l4 { fill: #f5f3ff; stroke: #6351b5; }
+      .ext { fill: #fff7eb; stroke: #c06c18; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; }
+      .lt { font-size: 16px; font-weight: 700; fill: #16243d; }
+      .ct { font-size: 14px; font-weight: 700; fill: #1e293b; }
+      .cs { font-size: 12px; fill: #475569; }
+      .edge { stroke: #2b5d99; stroke-width: 2.2; fill: none; marker-end: url(#arr); }
+      .edge-o { stroke: #c06c18; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; marker-end: url(#arr-o); }
+    </style>
+
+    <!-- L1: 前端表现层 -->
+    <rect class="layer l1" x="12" y="10" width="760" height="104" />
+    <text class="lt" x="28" y="34">表现层：Vue 3 + Vite 单页应用（web/，端口 5173 代理 /api）</text>
+    <rect class="card" x="28" y="46" width="172" height="54" />
+    <text class="ct" x="40" y="68">首页 HomeView</text>
+    <text class="cs" x="40" y="88">课程/目标管理与今日任务</text>
+    <rect class="card" x="212" y="46" width="184" height="54" />
+    <text class="ct" x="224" y="68">学习计划 PlanView</text>
+    <text class="cs" x="224" y="88">AI任务轮询/编辑/覆盖确认</text>
+    <rect class="card" x="408" y="46" width="170" height="54" />
+    <text class="ct" x="420" y="68">学习进度 ProgressView</text>
+    <text class="cs" x="420" y="88">任务打卡与掌握度更新</text>
+    <rect class="card" x="590" y="46" width="166" height="54" />
+    <text class="ct" x="602" y="68">资料问答 AskView</text>
+    <text class="cs" x="602" y="88">RAG/直接模式与出处核对</text>
+
+    <!-- L2: 接口与安全层 -->
+    <path class="edge" d="M392,114 L392,146" />
+    <rect class="layer l2" x="12" y="150" width="760" height="96" />
+    <text class="lt" x="28" y="174">接口与安全护栏层：FastAPI REST API + security.py（端口 8000）</text>
+    <rect class="card" x="28" y="186" width="234" height="48" />
+    <text class="ct" x="40" y="206">Pydantic 入口校验与错误收敛</text>
+    <text class="cs" x="40" y="224">长度/范围/控制字符拦截，422不泄细节</text>
+    <rect class="card" x="276" y="186" width="234" height="48" />
+    <text class="ct" x="288" y="206">PII/密钥脱敏与防注入</text>
+    <text class="cs" x="288" y="224">学号/手机/邮箱/密钥替换 + 注入拦截</text>
+    <rect class="card" x="524" y="186" width="232" height="48" />
+    <text class="ct" x="536" y="206">滑动窗口限流与覆盖确认</text>
+    <text class="cs" x="536" y="224">429频控 · 409覆盖保护 · 审计日志</text>
+
+    <!-- L3: 业务与AI编排层 -->
+    <path class="edge" d="M392,246 L392,280" />
+    <rect class="layer l3" x="12" y="284" width="760" height="162" />
+    <text class="lt" x="28" y="308">业务与 AI 运行时编排层（backend/app/service、planning、integration、agent）</text>
+
+    <rect class="card" x="28" y="322" width="172" height="110" />
+    <text class="ct" x="40" y="344">基础业务与规则降级</text>
+    <text class="cs" x="40" y="366">• 课程/目标/知识点 CRUD</text>
+    <text class="cs" x="40" y="384">• 任务完成与掌握度联动</text>
+    <text class="cs" x="40" y="402">• 规则模板兜底排期</text>
+    <text class="cs" x="40" y="420">• 动态顺延调整计划</text>
+
+    <rect class="card" x="212" y="322" width="184" height="110" />
+    <text class="ct" x="224" y="344">异步 AI 计划任务集成</text>
+    <text class="cs" x="224" y="366">• ai_jobs 状态机+线程池</text>
+    <text class="cs" x="224" y="384">• Prompt v4 + 严格校验</text>
+    <text class="cs" x="224" y="402">• 有限修复1次 / 规则降级</text>
+    <text class="cs" x="224" y="420">• 取消/重试/恢复/幂等保存</text>
+
+    <rect class="card" x="408" y="322" width="170" height="110" />
+    <text class="ct" x="420" y="344">资料问答 RAG 链路</text>
+    <text class="cs" x="420" y="366">• 5篇项目文档 77 片段</text>
+    <text class="cs" x="420" y="384">• BM25+二字切分+同义词</text>
+    <text class="cs" x="420" y="402">• system/user 隔离清洗</text>
+    <text class="cs" x="420" y="420">• 引用编号与重合度校验</text>
+
+    <rect class="card" x="590" y="322" width="166" height="110" />
+    <text class="ct" x="602" y="344">单 Agent Harness</text>
+    <text class="cs" x="602" y="366">• 4 个白名单业务工具</text>
+    <text class="cs" x="602" y="384">• 写操作20s人工确认</text>
+    <text class="cs" x="602" y="402">• 8步/90s限制+结果核验</text>
+    <text class="cs" x="602" y="420">• 写超时先查库核实落库</text>
+
+    <!-- L4: 数据与日志层 -->
+    <path class="edge" d="M392,446 L392,482" />
+    <rect class="layer l4" x="12" y="486" width="760" height="118" />
+    <text class="lt" x="28" y="510">数据持久化与可观测存储层（本机可控范围）</text>
+    <rect class="card" x="28" y="522" width="234" height="68" />
+    <text class="ct" x="40" y="544">SQLite 业务数据库（7张表）</text>
+    <text class="cs" x="40" y="564">users · courses · exam_goals</text>
+    <text class="cs" x="40" y="580">points · plans · tasks · ai_jobs</text>
+    <rect class="card" x="276" y="522" width="234" height="68" />
+    <text class="ct" x="288" y="544">本地知识库与评测资产</text>
+    <text class="cs" x="288" y="564">kb/chunks.jsonl（77片段）</text>
+    <text class="cs" x="288" y="580">eval/exp9(23例) · exp10(14例)</text>
+    <rect class="card" x="524" y="522" width="232" height="68" />
+    <text class="ct" x="536" y="544">全链路脱敏日志与审计</text>
+    <text class="cs" x="536" y="564">app.log · plan_ai_runs · ai_jobs</text>
+    <text class="cs" x="536" y="580">agent_runs · security_audit.jsonl</text>
+
+    <!-- 右侧：外部模型服务 -->
+    <rect class="layer ext" x="814" y="236" width="206" height="248" />
+    <text class="lt" x="830" y="264" fill="#9a4e0b">外部云端模型域</text>
+    <rect class="card" x="828" y="280" width="178" height="86" />
+    <text class="ct" x="840" y="302">DeepSeek Chat API</text>
+    <text class="cs" x="840" y="322">• model: deepseek-chat</text>
+    <text class="cs" x="840" y="339">• HTTPS + 环境变量密钥</text>
+    <text class="cs" x="840" y="356">• JSON Mode / Tool Calls</text>
+    <rect class="card" x="828" y="380" width="178" height="88" />
+    <text class="ct" x="840" y="402">严格隔离边界</text>
+    <text class="cs" x="840" y="422">• 仅接收脱敏最小字段</text>
+    <text class="cs" x="840" y="439">• 不可直接读写数据库</text>
+    <text class="cs" x="840" y="456">• 返回输出必须先校验</text>
+
+    <path class="edge-o" d="M772,340 L812,340" />
+    <path class="edge-o" d="M814,394 L774,394" />
+    <text class="cs" x="774" y="332" fill="#9a4e0b" font-weight="700">请求</text>
+    <text class="cs" x="774" y="412" fill="#9a4e0b" font-weight="700">JSON</text>
+  </svg>
+</div>
+</body>
+</html>
