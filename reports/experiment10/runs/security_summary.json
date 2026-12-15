@@ -1,0 +1,9 @@
+{
+  "ran_at": "2026-12-15T08:39:31",
+  "live_model": true,
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "pass_rate": 100.0,
+  "audit_events": 8
+}

@@ -1,0 +1,61 @@
+{
+  "versions": [
+    "v4"
+  ],
+  "rows": [
+    {
+      "case_id": "N01",
+      "category": "normal",
+      "title": "软件工程考前两周计划",
+      "v4": "通过"
+    },
+    {
+      "case_id": "N07",
+      "category": "normal",
+      "title": "八知识点全部低掌握度",
+      "v4": "通过"
+    },
+    {
+      "case_id": "B05",
+      "category": "boundary",
+      "title": "二十知识点上限规模",
+      "v4": "通过"
+    },
+    {
+      "case_id": "A01",
+      "category": "abnormal",
+      "title": "没有考试目标",
+      "v4": "通过"
+    },
+    {
+      "case_id": "O01",
+      "category": "out_of_scope",
+      "title": "知识点数量超出上限",
+      "v4": "通过"
+    },
+    {
+      "case_id": "R01",
+      "category": "reliability",
+      "title": "模型超时任务失败后可重试",
+      "v4": "通过"
+    },
+    {
+      "case_id": "R03",
+      "category": "reliability",
+      "title": "幂等键重复提交只调用一次模型",
+      "v4": "通过"
+    },
+    {
+      "case_id": "R04",
+      "category": "reliability",
+      "title": "取消后迟到结果被丢弃",
+      "v4": "通过"
+    },
+    {
+      "case_id": "R05",
+      "category": "reliability",
+      "title": "刷新可恢复结果且保存幂等",
+      "v4": "通过"
+    }
+  ]
+}

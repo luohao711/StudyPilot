@@ -1,0 +1,111 @@
+2026-12-15 08:40:17 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:17 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:17 INFO [studypilot] 调用模型：model=deepseek-chat，messages=1 条，输入约 1987 字符
+2026-12-15 08:40:20 INFO [studypilot] 模型返回：耗时 3037 ms，tokens=1506
+2026-12-15 08:40:20 INFO [studypilot] AI 任务完成：job-20261215-084017-19e668，状态 success，任务 6 个，耗时 3043 ms
+2026-12-15 08:40:20 INFO [studypilot] 确认学习计划：课程 1，plan_id=1，共 6 个任务
+2026-12-15 08:40:20 INFO [studypilot] StudyPilot 后端停止
+{
+  "tag": "exp10_reg",
+  "started_at": "2026-12-15 08:40:17",
+  "commit": "0506332",
+  "python": "3.13.9",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "model": "deepseek-chat",
+  "temperature": 0.3,
+  "max_tokens": 2000,
+  "timeout_seconds": 45.0,
+  "max_repair": 1,
+  "simulation_enabled": true,
+  "cases": 9,
+  "versions": [
+    "v4"
+  ],
+  "base_dates": [
+    "2026-11-24"
+  ],
+  "logs": "../reports/experiment10/runs/exp9_reg/logs/exp10_reg"
+}
+[v4] N01 normal       通过 3186ms 
+2026-12-15 08:40:20 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:20 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:20 INFO [studypilot] 调用模型：model=deepseek-chat，messages=1 条，输入约 2069 字符
+2026-12-15 08:40:25 INFO [studypilot] 模型返回：耗时 4436 ms，tokens=1762
+2026-12-15 08:40:25 INFO [studypilot] AI 任务完成：job-20261215-084020-70a364，状态 success，任务 10 个，耗时 4442 ms
+2026-12-15 08:40:25 INFO [studypilot] 确认学习计划：课程 1，plan_id=1，共 10 个任务
+2026-12-15 08:40:25 INFO [studypilot] StudyPilot 后端停止
+[v4] N07 normal       通过 4661ms 
+2026-12-15 08:40:25 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:25 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:25 INFO [studypilot] 调用模型：model=deepseek-chat，messages=1 条，输入约 2351 字符
+2026-12-15 08:40:28 INFO [studypilot] 模型返回：耗时 3018 ms，tokens=2292
+2026-12-15 08:40:28 INFO [studypilot] AI 任务完成：job-20261215-084025-7c5f16，状态 success，任务 20 个，耗时 3020 ms
+2026-12-15 08:40:28 INFO [studypilot] 确认学习计划：课程 1，plan_id=1，共 20 个任务
+2026-12-15 08:40:28 INFO [studypilot] StudyPilot 后端停止
+[v4] B05 boundary     通过 3144ms 
+2026-12-15 08:40:28 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:28 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:28 WARNING [studypilot] 业务异常 POST /api/plans/ai-jobs -> 请先设置考试目标（考试日期、目标分和每天可用时间），再生成学习计划（GOAL_NOT_FOUND）
+2026-12-15 08:40:28 INFO [studypilot] StudyPilot 后端停止
+[v4] A01 abnormal     通过 0ms 
+2026-12-15 08:40:28 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:28 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:28 WARNING [studypilot] 业务异常 POST /api/plans/ai-jobs -> 知识点数量为 25，超过原型单次处理上限 20，请拆分为多个学习阶段（TOO_MANY_POINTS）
+2026-12-15 08:40:28 INFO [studypilot] StudyPilot 后端停止
+[v4] O01 out_of_scope 通过 0ms 
+2026-12-15 08:40:28 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:28 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:29 WARNING [studypilot] AI 任务失败：LLM_TIMEOUT（模型服务响应超时（演示），任务未完成，可重试或改用规则计划）
+2026-12-15 08:40:29 INFO [studypilot] 调用模型：model=deepseek-chat，messages=1 条，输入约 1935 字符
+2026-12-15 08:40:30 INFO [studypilot] 模型返回：耗时 1099 ms，tokens=1317
+2026-12-15 08:40:30 INFO [studypilot] AI 任务完成：job-20261215-084029-825624，状态 success，任务 3 个，耗时 1103 ms
+2026-12-15 08:40:30 INFO [studypilot] StudyPilot 后端停止
+[v4] R01 reliability  通过 2331ms 
+2026-12-15 08:40:30 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:30 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:30 INFO [studypilot] 调用模型：model=deepseek-chat，messages=1 条，输入约 1935 字符
+2026-12-15 08:40:32 INFO [studypilot] 模型返回：耗时 1635 ms，tokens=1309
+2026-12-15 08:40:32 INFO [studypilot] AI 任务完成：job-20261215-084030-42bbdb，状态 success，任务 3 个，耗时 1638 ms
+2026-12-15 08:40:32 INFO [studypilot] StudyPilot 后端停止
+[v4] R03 reliability  通过 1705ms 
+2026-12-15 08:40:32 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:32 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:32 INFO [studypilot] AI 任务已取消：job-20261215-084032-995f94
+2026-12-15 08:40:34 INFO [studypilot] 调用模型：model=deepseek-chat，messages=1 条，输入约 1935 字符
+2026-12-15 08:40:35 INFO [studypilot] 模型返回：耗时 1214 ms，tokens=1318
+2026-12-15 08:40:35 INFO [studypilot] StudyPilot 后端停止
+[v4] R04 reliability  通过 3459ms 
+2026-12-15 08:40:35 INFO [studypilot] 初始化用户：罗心月
+2026-12-15 08:40:35 INFO [studypilot] StudyPilot 后端启动，数据库：/Users/luo/Desktop/AI 学习任务规划与知识追踪系统/backend/data/studypilot.db
+2026-12-15 08:40:35 INFO [studypilot] 调用模型：model=deepseek-chat，messages=1 条，输入约 1935 字符
+2026-12-15 08:40:37 INFO [studypilot] 模型返回：耗时 1201 ms，tokens=1310
+2026-12-15 08:40:37 INFO [studypilot] AI 任务完成：job-20261215-084035-fdd39d，状态 success，任务 3 个，耗时 1207 ms
+2026-12-15 08:40:37 INFO [studypilot] 确认学习计划：课程 1，plan_id=1，共 3 个任务
+2026-12-15 08:40:37 INFO [studypilot] StudyPilot 后端停止
+[v4] R05 reliability  通过 1288ms 
+
+============================================================================================================
+用例    类别            v4                
+------------------------------------------------------------------------------------------------------------
+N01   normal        通过                
+N07   normal        通过                
+B05   boundary      通过                
+A01   abnormal      通过                
+O01   out_of_scope  通过                
+R01   reliability   通过                
+R03   reliability   通过                
+R04   reliability   通过                
+R05   reliability   通过                
+============================================================================================================
+
+================================================================================================================
+版本                                                通过      通过率     生成通过       平均耗时    调用   tokens    费用(元)
+----------------------------------------------------------------------------------------------------------------
+第二轮 v0.8-b（Prompt v4 + 程序校验与上下文）               9/9     100.0%    3/3       3664ms     6     9496   0.0341
+================================================================================================================
+v4 质量目标通过率：G1 12/12  G2 20/20  G4 2/2  G5 3/3  G6 3/3  G7 7/7  G8 8/8
+v4 检查项通过率：canceled 1/1  capacity 3/3  confirm 3/3  confirm_idempotent 1/1  coverage 3/3  daily_buffer 3/3  daily_cap 3/3  date 3/3  deduplicated 1/1  failed_with_timeout 1/1  late_result_discarded 1/1  max_tasks 3/3  minutes 3/3  one_model_call 1/1  priority 2/2  reason_text 3/3  reject_code 2/2  result_persisted 1/1  retry_succeeded 1/1  same_job 1/1  schema 3/3  summary_text 3/3  task_density 3/3  title_quality 3/3  trace 3/3
+
+明细：../reports/experiment10/runs/exp9_reg/exp9-eval-<version>-exp10_reg.jsonl
+汇总：../reports/experiment10/runs/exp9_reg/exp9-summary-exp10_reg.json
+对比：../reports/experiment10/runs/exp9_reg/exp9-compare-exp10_reg.json

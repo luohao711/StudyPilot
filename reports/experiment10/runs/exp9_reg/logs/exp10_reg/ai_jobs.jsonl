@@ -1,0 +1,42 @@
+{"time": "2026-12-15 08:39:48", "job_id": "job-20261215-083948-57464a", "event": "job_created", "course_id": 1, "available_minutes": 120, "start_date": "2026-11-24", "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:39:48", "job_id": "job-20261215-083948-57464a", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:39:50", "job_id": "job-20261215-083948-57464a", "event": "job_succeeded", "elapsed_ms": 1826, "result_status": "success", "tasks": 6, "calls": 1}
+{"time": "2026-12-15 08:39:50", "job_id": "job-20261215-083948-57464a", "event": "job_confirmed", "plan_id": 1, "tasks": 6, "overwrote": false}
+{"time": "2026-12-15 08:39:50", "job_id": "job-20261215-083950-1d694d", "event": "job_created", "course_id": 1, "available_minutes": 90, "start_date": "2026-11-24", "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:39:50", "job_id": "job-20261215-083950-1d694d", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:39:53", "job_id": "job-20261215-083950-1d694d", "event": "job_succeeded", "elapsed_ms": 2873, "result_status": "success", "tasks": 10, "calls": 1}
+{"time": "2026-12-15 08:39:53", "job_id": "job-20261215-083950-1d694d", "event": "job_confirmed", "plan_id": 1, "tasks": 10, "overwrote": false}
+{"time": "2026-12-15 08:39:53", "job_id": "job-20261215-083953-6760a2", "event": "job_created", "course_id": 1, "available_minutes": 60, "start_date": "2026-11-24", "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:39:53", "job_id": "job-20261215-083953-6760a2", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:39:56", "job_id": "job-20261215-083953-6760a2", "event": "job_succeeded", "elapsed_ms": 3208, "result_status": "success", "tasks": 20, "calls": 1}
+{"time": "2026-12-15 08:39:56", "job_id": "job-20261215-083953-6760a2", "event": "job_confirmed", "plan_id": 1, "tasks": 20, "overwrote": false}
+{"time": "2026-12-15 08:40:17", "job_id": "job-20261215-084017-19e668", "event": "job_created", "course_id": 1, "available_minutes": 120, "start_date": "2026-11-24", "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:40:17", "job_id": "job-20261215-084017-19e668", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:40:20", "job_id": "job-20261215-084017-19e668", "event": "job_succeeded", "elapsed_ms": 3043, "result_status": "success", "tasks": 6, "calls": 1}
+{"time": "2026-12-15 08:40:20", "job_id": "job-20261215-084017-19e668", "event": "job_confirmed", "plan_id": 1, "tasks": 6, "overwrote": false}
+{"time": "2026-12-15 08:40:20", "job_id": "job-20261215-084020-70a364", "event": "job_created", "course_id": 1, "available_minutes": 90, "start_date": "2026-11-24", "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:40:20", "job_id": "job-20261215-084020-70a364", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:40:25", "job_id": "job-20261215-084020-70a364", "event": "job_succeeded", "elapsed_ms": 4442, "result_status": "success", "tasks": 10, "calls": 1}
+{"time": "2026-12-15 08:40:25", "job_id": "job-20261215-084020-70a364", "event": "job_confirmed", "plan_id": 1, "tasks": 10, "overwrote": false}
+{"time": "2026-12-15 08:40:25", "job_id": "job-20261215-084025-7c5f16", "event": "job_created", "course_id": 1, "available_minutes": 60, "start_date": "2026-11-24", "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:40:25", "job_id": "job-20261215-084025-7c5f16", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:40:28", "job_id": "job-20261215-084025-7c5f16", "event": "job_succeeded", "elapsed_ms": 3020, "result_status": "success", "tasks": 20, "calls": 1}
+{"time": "2026-12-15 08:40:28", "job_id": "job-20261215-084025-7c5f16", "event": "job_confirmed", "plan_id": 1, "tasks": 20, "overwrote": false}
+{"time": "2026-12-15 08:40:28", "job_id": "job-20261215-084028-850735", "event": "job_created", "course_id": 1, "available_minutes": null, "start_date": null, "simulate": "timeout", "retry_of": null}
+{"time": "2026-12-15 08:40:28", "job_id": "job-20261215-084028-850735", "event": "job_started", "course_id": 1, "simulate": "timeout"}
+{"time": "2026-12-15 08:40:29", "job_id": "job-20261215-084028-850735", "event": "job_failed", "error_code": "LLM_TIMEOUT", "error": "模型服务响应超时（演示），任务未完成，可重试或改用规则计划", "elapsed_ms": 1011}
+{"time": "2026-12-15 08:40:29", "job_id": "job-20261215-084029-825624", "event": "job_created", "course_id": 1, "available_minutes": null, "start_date": null, "simulate": null, "retry_of": "job-20261215-084028-850735"}
+{"time": "2026-12-15 08:40:29", "job_id": "job-20261215-084029-825624", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:40:30", "job_id": "job-20261215-084029-825624", "event": "job_succeeded", "elapsed_ms": 1103, "result_status": "success", "tasks": 3, "calls": 1}
+{"time": "2026-12-15 08:40:30", "job_id": "job-20261215-084030-42bbdb", "event": "job_created", "course_id": 1, "available_minutes": null, "start_date": null, "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:40:30", "job_id": "job-20261215-084030-42bbdb", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:40:30", "job_id": "job-20261215-084030-42bbdb", "event": "duplicate_request", "via": "idempotency_key"}
+{"time": "2026-12-15 08:40:32", "job_id": "job-20261215-084030-42bbdb", "event": "job_succeeded", "elapsed_ms": 1638, "result_status": "success", "tasks": 3, "calls": 1}
+{"time": "2026-12-15 08:40:32", "job_id": "job-20261215-084032-995f94", "event": "job_created", "course_id": 1, "available_minutes": null, "start_date": null, "simulate": "slow", "retry_of": null}
+{"time": "2026-12-15 08:40:32", "job_id": "job-20261215-084032-995f94", "event": "job_started", "course_id": 1, "simulate": "slow"}
+{"time": "2026-12-15 08:40:32", "job_id": "job-20261215-084032-995f94", "event": "job_canceled", "note": "停止界面等待，迟到的模型结果将被丢弃"}
+{"time": "2026-12-15 08:40:35", "job_id": "job-20261215-084032-995f94", "event": "late_result_discarded", "elapsed_ms": 3232, "tasks": 3}
+{"time": "2026-12-15 08:40:35", "job_id": "job-20261215-084035-fdd39d", "event": "job_created", "course_id": 1, "available_minutes": null, "start_date": null, "simulate": null, "retry_of": null}
+{"time": "2026-12-15 08:40:35", "job_id": "job-20261215-084035-fdd39d", "event": "job_started", "course_id": 1, "simulate": null}
+{"time": "2026-12-15 08:40:37", "job_id": "job-20261215-084035-fdd39d", "event": "job_succeeded", "elapsed_ms": 1207, "result_status": "success", "tasks": 3, "calls": 1}
+{"time": "2026-12-15 08:40:37", "job_id": "job-20261215-084035-fdd39d", "event": "job_confirmed", "plan_id": 1, "tasks": 3, "overwrote": false}
